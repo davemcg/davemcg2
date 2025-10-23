@@ -1,0 +1,12 @@
+---
+title: "Projects"
+page-layout: full
+listing:
+  contents: projects # Look for content in the 'projects' directory
+  sort: "date desc"
+  type: grid 
+  categories: true
+  sort-ui: false
+  filter-ui: true
+---
+

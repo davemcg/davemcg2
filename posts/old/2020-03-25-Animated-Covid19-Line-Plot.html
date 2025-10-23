@@ -1,0 +1,327 @@
+---
+title: "Let's Plot 8: (Animated) US State Covid-19 Case Count"
+author: David McGaughey
+date: '2020-03-25'
+slug: lets-plot-covid19-animated
+categories:
+  - R
+  - Let's Plot
+tags:
+  - R
+  - Let's Plot
+header:
+  caption: ''
+  image: ''
+output:
+  blogdown::html_page:
+    toc: true
+---
+
+
+<div id="TOC">
+<ul>
+<li><a href="#load-packages-pull-data">Load packages, pull data</a><ul>
+<li><a href="#update">2020 03 30 Update</a></li>
+</ul></li>
+<li><a href="#plotter-function">Plotter function</a></li>
+<li><a href="#cases-by-state">Cases by state</a><ul>
+<li><a href="#cases-with-log10-scaling">Cases, with log10 scaling</a></li>
+</ul></li>
+<li><a href="#deaths-by-state-log10-scaled">Deaths by state (log10 scaled)</a></li>
+<li><a href="#deaths-by-state-animated">Deaths by state, animated</a></li>
+<li><a href="#shift-plot">Shift plot</a></li>
+<li><a href="#transform-data-and-plot">Transform Data and plot</a></li>
+<li><a href="#add-exponential-lines">Add exponential lines</a></li>
+</ul>
+</div>
+
+<div id="load-packages-pull-data" class="section level2">
+<h2>Load packages, pull data</h2>
+<div id="update" class="section level3">
+<h3>2020 03 30 Update</h3>
+<p>CSSE changed their data structure, so I’ve updated the document.</p>
+<p>I was using their “time series” data, but they dropped the US-specific (with state by state info) documents.</p>
+<p>So we’ll have change the import process to use their “daily reports”</p>
+<p>I’ve added one more plot - the deaths by state with overlays showing the future projections if deaths double every 2 or 4 days.</p>
+<pre class="r"><code>library(tidyverse)
+library(gganimate)
+library(ggrepel)
+library(pals)
+library(purrr)
+
+start = as.Date(&#39;2020-01-22&#39;)
+end = as.Date(&#39;2020-03-29&#39;)
+files = paste0(&#39;https://github.com/CSSEGISandData/COVID-19/raw/master/csse_covid_19_data/csse_covid_19_daily_reports/&#39;, format(seq(start,end, by = 1), format = &#39;%m-%d-%Y&#39;), &#39;.csv&#39;)
+
+names(files) &lt;- format(seq(start,end, by = 1))
+
+# use purrr to read_csv each individual file and make a list of data frames
+covid_data_list &lt;- files %&gt;% 
+  map(read_csv)
+
+# loop through each data frame and clean column names
+# add date to each individual data frame
+# only keep state, country, confirmed, deaths, recovered
+for (set in names(covid_data_list)){
+  colnames(covid_data_list[[set]]) &lt;- gsub(&#39;/&#39;,&#39;_&#39;, colnames(covid_data_list[[set]]))
+  covid_data_list[[set]] &lt;- covid_data_list[[set]] %&gt;% 
+    select(Province_State, Country_Region, Confirmed, Deaths, Recovered) %&gt;% 
+    mutate(Date = as.Date(set))
+}
+
+# collapse list of data frames to one data frame
+covid_data &lt;- covid_data_list %&gt;% 
+  bind_rows()
+
+# make state_table to convert two letter states (eg IA) to full name (eg Iowa)
+state_table &lt;- cbind(state.abb, state.name) %&gt;% as_tibble()
+# make USA data and clean up state names and remove the cruise ship data (and a few &quot;Wuhan Evacuee&quot;)
+covid_usa &lt;- covid_data %&gt;% 
+  filter(Country_Region == &#39;US&#39;) %&gt;%
+  filter(!grepl(&#39;Diamond|Princess|Wuhan&#39;, Province_State)) %&gt;% 
+  mutate(State = case_when(grepl(&#39;,&#39;, `Province_State`) ~ str_extract(`Province_State`, &#39;, \\w\\w&#39;) %&gt;% 
+                             gsub(&#39;\\.| |,&#39;,&#39;&#39;,.) %&gt;% 
+                             toupper(),
+                           TRUE ~ `Province_State`)) %&gt;% 
+  left_join(., state_table, by = c(&#39;State&#39; = &#39;state.abb&#39;)) %&gt;% 
+  # swap in full name into State column
+  mutate(State = case_when(is.na(state.name) ~ State,
+                           TRUE ~ state.name)) %&gt;% 
+  # fix a few more inconsistent state / region names
+  mutate(State = case_when(State == &#39;DC&#39; ~ &#39;District of Columbia&#39;,
+                           State == &#39;United States Virgin Islands&#39; ~ &#39;Virgin Islands&#39;,
+                           State == &#39;Chicago&#39; ~ &#39;Illinois&#39;,
+                           TRUE ~ State)) %&gt;% 
+  filter(!State %in% c(&#39;US&#39;,&#39;Recovered&#39;)) %&gt;% 
+  group_by(State, Date) %&gt;% 
+  # now summarise &quot;redundant&quot; state entries into
+  summarise(Cases = sum(Confirmed),
+            Deaths = sum(Deaths),
+            Recovered = sum(Recovered))</code></pre>
+</div>
+</div>
+<div id="plotter-function" class="section level2">
+<h2>Plotter function</h2>
+<p>This is a fairly complex function as it:</p>
+<ul>
+<li>overlays color lines by <code>top_states</code>, given by user, on top of all data (in gray)</li>
+<li>labels the color lines with <code>ggrepel</code> (but only at the end!)</li>
+<li>uses a <code>cowplot</code> theme, with tweaked grid lines</li>
+<li>custom x and y labels</li>
+<li>expand x lim to fit the state names</li>
+</ul>
+<pre class="r"><code>covid19_plotter &lt;- function(clean_data, 
+                            type = Cases, 
+                            top_states = c(&#39;Washington&#39;, &#39;New York&#39;, &#39;California&#39;), 
+                            xlab = &#39;&#39;, 
+                            ylab = &#39;&#39;, 
+                            title = &#39;&#39;){
+  plot &lt;- clean_data %&gt;% 
+    filter(State %in% top_states) %&gt;% 
+    ggplot(aes(x=Date,y= {{ type }}, 
+               group = State, 
+               color = State)) + 
+    geom_line(data = clean_data, aes(x=Date, y = {{ type }}, group = State), color = &#39;gray&#39;) +
+    geom_line(size = 2) +
+    ggrepel::geom_text_repel(data = clean_data %&gt;% 
+                               filter(State %in% top_states) %&gt;% 
+                               filter(Date == max(Date)),
+                             aes(x=Date, y = {{ type }}, label = State),
+                             direction = &#39;y&#39;,
+                             nudge_x = 3,
+                             hjust = 0,
+                             segment.size = 0.5,
+                             force = 2,
+                             size = 5) +
+    cowplot::theme_cowplot() +
+    guides(color=FALSE) +
+    scale_color_manual(values = as.vector(pals::glasbey(26))) +
+    theme(panel.grid.major.y = element_line(linetype = &#39;dotted&#39;)) +
+    scale_y_continuous(breaks = c(10, 100,1000,5000,10000, 20000, 60000)) +
+    scale_x_date(date_labels = &quot;%b %d&quot;,
+                 breaks = c(as.Date(&#39;2020-02-01&#39;),
+                            as.Date(&#39;2020-02-15&#39;),
+                            as.Date(&#39;2020-03-01&#39;),
+                            as.Date(&#39;2020-03-15&#39;),
+                            max(clean_data$Date)
+                 )) +
+    expand_limits(x = c(min(clean_data$Date),max(clean_data$Date) + 7 )) +
+    ylab(ylab) + xlab(xlab) + ggtitle(title)
+  plot
+}</code></pre>
+</div>
+<div id="cases-by-state" class="section level2">
+<h2>Cases by state</h2>
+<p>Important: We don’t know the denominator (number of tests given). So New York <em>may</em> not have far more cases than the rest of the other states, but rather they are testing far more.</p>
+<p>I’ve overwritten the function-specified y scale (hence the ggplot warning).</p>
+<pre class="r"><code># find top n (by sum cases) states
+top_n &lt;- covid_usa %&gt;% filter(Date == max(Date)) %&gt;% arrange(-Cases) %&gt;% head(9) %&gt;% pull(State)
+
+covid19_plotter(covid_usa, 
+                type = Cases,
+                top_states = top_n,
+                ylab = &#39;Cases&#39;,
+                xlab = paste0(&#39;\nData Pulled &#39;, Sys.Date(), &#39; from Johns Hopkins CSSE&#39;),
+                title = &#39;USA COVID-19 Cases by State&#39;) +
+  scale_y_continuous(breaks = c(100,1000,5000,10000, 20000, 40000, 60000))</code></pre>
+<pre><code>## Scale for &#39;y&#39; is already present. Adding another scale for &#39;y&#39;, which will
+## replace the existing scale.</code></pre>
+<p><img src="/./post/2020-03-25-Animated-Covid19-Line-Plot_files/figure-html/unnamed-chunk-3-1.png" width="672" /></p>
+<div id="cases-with-log10-scaling" class="section level3">
+<h3>Cases, with log10 scaling</h3>
+<p>Log10 scaling helps see the trends between states better</p>
+<pre class="r"><code>covid19_plotter(covid_usa %&gt;% filter(Cases &gt; 0), 
+                type = Cases,
+                top_states = top_n,
+                ylab = &#39;log10 Cases&#39;,
+                xlab = paste0(&#39;\nData Pulled &#39;, Sys.Date(), &#39; from Johns Hopkins CSSE&#39;),
+                title = &#39;USA COVID-19 Cases by State&#39;) +
+  coord_trans(y = &#39;log10&#39;)</code></pre>
+<p><img src="/./post/2020-03-25-Animated-Covid19-Line-Plot_files/figure-html/unnamed-chunk-4-1.png" width="672" /></p>
+</div>
+</div>
+<div id="deaths-by-state-log10-scaled" class="section level2">
+<h2>Deaths by state (log10 scaled)</h2>
+<p>Deaths may be a more useful metric as states may not be testing at comparable rates</p>
+<pre class="r"><code># find top n (by sum cases) states
+top_n &lt;- covid_usa %&gt;% filter(Date == max(Date)) %&gt;% arrange(-Deaths) %&gt;% head(9) %&gt;% pull(State)
+covid19_plotter(covid_usa %&gt;% filter(Deaths &gt; 0), 
+                type = Deaths,
+                top_states = top_n,
+                ylab = &#39;Deaths&#39;,
+                xlab = paste0(&#39;\nData Pulled &#39;, Sys.Date(), &#39; from Johns Hopkins CSSE&#39;),
+                title = &#39;COVID-19 Deaths by US State&#39;) +
+  coord_trans(y = &#39;log10&#39;) +
+  scale_y_continuous(breaks = c(10,25, 50, 100, 250, 500, 1000))</code></pre>
+<pre><code>## Scale for &#39;y&#39; is already present. Adding another scale for &#39;y&#39;, which will
+## replace the existing scale.</code></pre>
+<p><img src="/./post/2020-03-25-Animated-Covid19-Line-Plot_files/figure-html/unnamed-chunk-5-1.png" width="672" /></p>
+</div>
+<div id="deaths-by-state-animated" class="section level2">
+<h2>Deaths by state, animated</h2>
+<p>This is <em>extremely</em> easy to do, thanks to the <code>gganimate</code> <a href="https://gganimate.com">package</a> (written by Thomas Lin Pedersen)</p>
+<pre class="r"><code>animation &lt;- covid19_plotter(covid_usa %&gt;% filter(Deaths &gt; 0), 
+                             type = Deaths,
+                             top_states = top_n,
+                             ylab = &#39;Deaths&#39;,
+                             xlab = paste0(&#39;\nData Pulled &#39;, Sys.Date(), &#39; from Johns Hopkins CSSE&#39;),
+                             title = &#39;COVID-19 Deaths by US State&#39;) + 
+  coord_trans(y = &#39;log10&#39;) +
+  scale_y_continuous(breaks = c(5, 10,25, 50, 100, 250, 500, 1000)) +
+  transition_reveal(Date) + 
+  view_follow(fixed_y = TRUE, 
+              fixed_x = TRUE)
+
+animate(animation, 
+        height = 400, 
+        width = 600, 
+        end_pause = 30)</code></pre>
+<p><img src="/./post/2020-03-25-Animated-Covid19-Line-Plot_files/figure-html/unnamed-chunk-6-1.gif" /><!-- --></p>
+</div>
+<div id="shift-plot" class="section level2">
+<h2>Shift plot</h2>
+<p>Many visualizations (e.g. NYTimes, Financial Times) are plotting (on the x-axis) <em>Days Past n Deaths</em> so you can better compare the infection rate across different locations.</p>
+<p>Let’s give that a try.</p>
+<p>We need to find, for each state, the first <code>Date</code> where <code>Deaths</code> &gt;= 5.</p>
+<p>We see the state of Washington was about two weeks ahead of anyone else</p>
+<pre class="r"><code>day0 &lt;- covid_usa %&gt;% 
+  filter(Deaths &gt;= 5) %&gt;% 
+  group_by(State) %&gt;% 
+  summarise(Day0 = min(Date))
+day0 %&gt;% arrange(Day0)</code></pre>
+<pre><code>## # A tibble: 37 x 2
+##    State      Day0      
+##    &lt;chr&gt;      &lt;date&gt;    
+##  1 Washington 2020-03-02
+##  2 California 2020-03-14
+##  3 Florida    2020-03-16
+##  4 New York   2020-03-16
+##  5 Georgia    2020-03-19
+##  6 Louisiana  2020-03-19
+##  7 New Jersey 2020-03-19
+##  8 Texas      2020-03-19
+##  9 Illinois   2020-03-20
+## 10 Michigan   2020-03-21
+## # … with 27 more rows</code></pre>
+</div>
+<div id="transform-data-and-plot" class="section level2">
+<h2>Transform Data and plot</h2>
+<p>We filter the data to only retain States with &gt;= 5 deaths</p>
+<p>Then we left join the <code>day0</code> table we made above</p>
+<p>We do math (yes, R can do math on Dates), creating a new <code>Date</code> where <code>Date</code> = <code>Date</code> - <code>Day0</code> (<code>Day0</code> is first Date in state where COVID19 deaths &gt;= 5).</p>
+<p>As our new Date is a time, we swap out the x axis scale for <code>scale_x_continuous</code></p>
+<p>We see that New York, Michigan, Lousiana, and New Jersey are on similar trajectories.</p>
+<pre class="r"><code>covid19_plotter(covid_usa %&gt;% 
+                  filter(State %in% day0$State,
+                         Deaths &gt;= 5) %&gt;% 
+                  left_join(., day0, by = &#39;State&#39;) %&gt;% 
+                  mutate(Date = Date - Day0), 
+                type = Deaths,
+                top_states = top_n,
+                ylab = &#39;Deaths&#39;,
+                xlab = paste0(&#39;Days Past 5 Deaths\n\nData Pulled &#39;, Sys.Date(), &#39; from Johns Hopkins CSSE&#39;),
+                title = &#39;COVID-19 Deaths by US State&#39;) +
+  scale_x_continuous() + 
+  coord_trans(y = &#39;log10&#39;) +
+  scale_y_continuous(breaks = c(10,25, 50, 100, 250, 500, 1000))</code></pre>
+<pre><code>## Scale for &#39;x&#39; is already present. Adding another scale for &#39;x&#39;, which will
+## replace the existing scale.</code></pre>
+<pre><code>## Scale for &#39;y&#39; is already present. Adding another scale for &#39;y&#39;, which will
+## replace the existing scale.</code></pre>
+<p><img src="/./post/2020-03-25-Animated-Covid19-Line-Plot_files/figure-html/unnamed-chunk-8-1.png" width="672" /></p>
+</div>
+<div id="add-exponential-lines" class="section level2">
+<h2>Add exponential lines</h2>
+<p>For deaths doubling every 2,and 4 days</p>
+<pre class="r"><code># function to calculate cases/etc over user given double times (in days) and start values
+growth_maker = function(start_day = 0, start_val = 5, doubles_every_n_days = 2, end_val = 5000){
+  out &lt;- cbind(start_day, start_val)
+  vals = start_val
+  days = start_day
+  while(vals &lt; end_val){
+    vals = vals * 2
+    days = days + doubles_every_n_days
+    out &lt;- rbind(out, 
+                 cbind(days, vals))
+    
+  }
+  out &lt;- as_tibble(out)
+  colnames(out) &lt;- c(&#39;Date&#39;, &#39;Deaths&#39;)
+  out &lt;- out %&gt;% mutate(Date = as.difftime(Date, units = &#39;days&#39;), 
+                        &#39;State&#39; = paste0(&#39;doubles &#39;, doubles_every_n_days, &#39; days&#39;))
+  out
+}
+
+doubling_data = bind_rows(growth_maker(start_val = 10, end_val = 2000, doubles_every_n_days = 2),
+                          growth_maker(start_val = 5, end_val = 2000, doubles_every_n_days = 4))
+
+covid19_plotter(covid_usa %&gt;% 
+                  filter(State %in% day0$State,
+                         Deaths &gt;= 5) %&gt;% 
+                  left_join(., day0, by = &#39;State&#39;) %&gt;% 
+                  mutate(Date = Date - Day0), 
+                type = Deaths,
+                top_states = top_n,
+                ylab = &#39;Deaths&#39;,
+                xlab = paste0(&#39;Days Past 5 Deaths\n\nData Pulled &#39;, Sys.Date(), &#39; from Johns Hopkins CSSE&#39;),
+                title = &#39;COVID-19 Deaths by US State&#39;) +
+  scale_x_continuous() + 
+  scale_y_log10(breaks = c(10,30,100,300,1000)) +
+  geom_line(data = doubling_data,             
+            aes(x=Date, y=Deaths, 
+                group = State, 
+                color = NULL,
+                State = NULL), 
+            alpha = 0.2) +
+  geom_text_repel(data = doubling_data %&gt;% 
+                    group_by(State) %&gt;% 
+                    top_n(n = 1, wt = Deaths),
+                  aes(x = Date, 
+                      y = Deaths, 
+                      label = State), color = &#39;gray&#39;)</code></pre>
+<pre><code>## Scale for &#39;x&#39; is already present. Adding another scale for &#39;x&#39;, which will
+## replace the existing scale.</code></pre>
+<pre><code>## Scale for &#39;y&#39; is already present. Adding another scale for &#39;y&#39;, which will
+## replace the existing scale.</code></pre>
+<p><img src="/./post/2020-03-25-Animated-Covid19-Line-Plot_files/figure-html/unnamed-chunk-9-1.png" width="672" /></p>
+</div>

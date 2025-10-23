@@ -1,0 +1,12 @@
+---
+title: "Posts"
+page-layout: full
+listing:
+  contents: 
+    - "posts/*/*.qmd"
+  sort: "date desc" # Show newest posts first
+  type: default # 'default', 'grid', or 'table'
+  categories: true # Enable filtering by category
+  sort-ui: true
+  filter-ui: true
+---

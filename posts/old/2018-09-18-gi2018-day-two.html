@@ -1,0 +1,398 @@
+---
+title: '#GI2018 - Day Two'
+author: David McGaughey
+date: '2018-09-18'
+slug: gi2018-day-two
+categories:
+  - GI2018
+  - bioinformatics
+tags:
+  - conference
+  - GI2018
+  - bioinformatics
+  - talks
+header:
+  caption: ''
+  image: ''
+output:
+  blogdown::html_page:
+    toc: true
+---
+
+
+<div id="TOC">
+<ul>
+<li><a href="#day-two">Day Two</a></li>
+<li><a href="#personal-and-medical-genomics">Personal and Medical Genomics</a><ul>
+<li><a href="#katie-pollard-keynote">Katie Pollard Keynote</a></li>
+<li><a href="#sri-kosuri-kosuri">Sri Kosuri (Kosuri)</a></li>
+<li><a href="#patrick-brennan-nationwide-childrens">Patrick Brennan (Nationwide Children’s)</a></li>
+<li><a href="#kaitlin-samocha-hurles">Kaitlin Samocha (Hurles)</a></li>
+<li><a href="#tracy-ballinger-semple">Tracy Ballinger (Semple)</a></li>
+<li><a href="#lucia-spangenberg-naya">Lucia Spangenberg (Naya)</a></li>
+</ul></li>
+<li><a href="#comparative-evolutionary-metagenomics">Comparative, Evolutionary, Metagenomics</a><ul>
+<li><a href="#ellen-leffler-kwiatkowski">Ellen Leffler (Kwiatkowski)</a></li>
+<li><a href="#luca-penso-dolfin-di-palma">Luca Penso-Dolfin (Di Palma)</a></li>
+<li><a href="#mario-caccamo-niab">Mario Caccamo (NIAB)</a></li>
+<li><a href="#carla-cummins-flicek">Carla Cummins (Flicek)</a></li>
+</ul></li>
+</ul>
+</div>
+
+<div id="day-two" class="section level1">
+<h1>Day Two</h1>
+</div>
+<div id="personal-and-medical-genomics" class="section level1">
+<h1>Personal and Medical Genomics</h1>
+<p>Very sparse and poorly written notes covering <a href="https://twitter.com/hashtag/GI2018?src=hash">#GI2018</a>.</p>
+<p>Typos everywhere. Things may change dramatically over time as I scan back through notes.</p>
+<p>I’ve tried to respect #notwitter. Will be updated periodically.</p>
+<p>Speaker (Lab | Group)</p>
+<div id="katie-pollard-keynote" class="section level2">
+<h2>Katie Pollard Keynote</h2>
+<p>A population genetic view of human chromatin organization</p>
+<p>Noncoding human mutation and disease</p>
+<ul>
+<li>which are causal?</li>
+<li>how do they alter gene expression?</li>
+<li>what genes / pathways do they affect?</li>
+</ul>
+<p>core idea:</p>
+<ul>
+<li>motif disruption (i.e. mutation alter binding site)</li>
+</ul>
+<p>but, how about we think about genome as structure?</p>
+<ul>
+<li>if structure (3D folding) is functional, any variation that modifies that would be deleterious</li>
+</ul>
+<p>chromatin structure and pop genetics</p>
+<p>discussion of TADs / HiC / BE (boundary elements)</p>
+<p>compare rare variants in patients, variants in healthy humans, fixed diffs between primates</p>
+<ul>
+<li>deletions depleted at boundary elements (strong negative selection)</li>
+<li>also holds up across non-primates</li>
+<li>less depletion in disease cohort (autism) variants</li>
+</ul>
+<p>“suggestion broad role for enhancer hijacking in disease”</p>
+<p>noncoding variation assessment should be TAD aware</p>
+<p>try to predict how mutations change TAD/BE</p>
+<ul>
+<li>kind of working (not as “sharp” as the real data)</li>
+</ul>
+<p>chromatin and genetic structure (LD) both have similar struture</p>
+<ul>
+<li>are they correlated?</li>
+<li>not the same sizes (LD blocks shorter)</li>
+<li>not correlated at 5kb to 2Mb</li>
+</ul>
+<p>chromatin interactions (HiC) more enriched for (compared to closest gene or LD):</p>
+<ul>
+<li>eQTL</li>
+<li>GO enrichment terms</li>
+<li>“most distal noncoding variants do not target closest expressed gene”</li>
+</ul>
+<p>sequence motifs fail to explain key aspects of protein-DNA binding</p>
+<ul>
+<li>30% of top 2000 ChIP-seq peaks have no sequence motif</li>
+<li>many DNA binding proteins have very similar motifs but have disparate binding</li>
+<li>seq motifs don’t capture DNA shape well (major / minor groove)</li>
+</ul>
+<p>hypothesis: “DNA binding proteins recognize DNA shape beyond seq. motifs”</p>
+<ul>
+<li>ShapeMF (<a href="https://www.bioconductor.org/packages/release/bioc/html/DNAshapeR.html">DNAshape R package</a>)</li>
+<li>compare to classic motif with ENCODE ChIP-seq and HT-SELEX</li>
+</ul>
+<p>shape motifs match up between ENCODE and HT-SELEX</p>
+<p>shape motifs can occur without sequence motifs</p>
+<ul>
+<li>most have both shape and motif patterns</li>
+<li>some shape only and some motif only</li>
+</ul>
+<p>Machine learning in genomics comments (Pollard kindly taking time out her talk to discuss geneeral ML issues)</p>
+<ul>
+<li>try to model enhancer interaction with konwn enhancers, expressed genes, Hi-C data (TargetFinder)</li>
+<li>common issues:
+<ul>
+<li>balanced training data (genomic data <a href="http://davemcg.github.io/post/are-you-in-genomics-stop-using-roc-use-pr/">usually isn’t</a>)</li>
+<li>select features from whole dataset (feature selection should be <em>inside</em> cross validation)</li>
+<li>use biologically appropriate examples</li>
+<li>use the right statistic (PR, ROC, etc?)</li>
+<li>most ML models assume observations are <em>independent</em> and <em>identically distributed</em></li>
+<li>genomic data is inherently <strong>not</strong> independent and identically distributed</li>
+<li>not trivial….different genome regions are inherently different (model doesn’t transfer)</li>
+</ul></li>
+</ul>
+</div>
+<div id="sri-kosuri-kosuri" class="section level2">
+<h2>Sri Kosuri (Kosuri)</h2>
+<p>Functional Impacts Of Rare Genetic Variation On Exome Recognition</p>
+<p>Experimental assays (but huge)</p>
+<p>multiplexed reporter assays (100k+ experiments) + DNA synthesis to do reverse genomics</p>
+<p><a href="https://www.biorxiv.org/content/early/2018/03/10/199927" class="uri">https://www.biorxiv.org/content/early/2018/03/10/199927</a></p>
+<p>Average genome has 4-5 million common variants and 50-100K rare variants (&lt;0.5% AF)</p>
+<p>how do rare variants exert large effect changes?</p>
+<ul>
+<li>you see them in GTEx (under and over expression outliers)</li>
+</ul>
+<p>Massively parallel exon splicing reporter</p>
+<ul>
+<li>which mutations cause exon splicing issues</li>
+<li>assayed 28k across 2,200 exon</li>
+<li>mostly at splice junctions</li>
+<li>but you still see plenty in exons and further away</li>
+<li><em>in silico</em> predictions are pretty bad (splicing specific models OK)</li>
+<li>3.8% (1,505 / 27,900) led to large loss of exon recognition</li>
+<li>can’t predict them…. (with existing tools)</li>
+<li>nice to see a whole slide on why this isn’t the most perfect experiment ever
+<ul>
+<li>short (100nt) exons used (biased)</li>
+</ul></li>
+</ul>
+</div>
+<div id="patrick-brennan-nationwide-childrens" class="section level2">
+<h2>Patrick Brennan (Nationwide Children’s)</h2>
+<p>Integration of whole genome, whole exome, and transcriptome pipeline for comprehensive genomic profiling of 60 pediatric cancer subjects</p>
+<p>250x WES, 60X WGS (tumor + normal) RNA-seq (tumor only)</p>
+<p>7 diff fusion detection algorithms</p>
+<ul>
+<li>ugh, 7 way venn</li>
+<li>they focus on the few which are consistently called (or rather ranked on overlap and evidence support)</li>
+</ul>
+<p>RNA-seq</p>
+<ul>
+<li>DESeq, Salmon, then Ingenuity for pathway analysis (TPM as input)</li>
+</ul>
+<p>Differential comparison (RNA)</p>
+<ul>
+<li>but to what???</li>
+<li>oh the ‘treehouse’ data (not sure what this is)</li>
+</ul>
+<p>Case study matching indel in gene with RNA expression difference, which helped to suggest tyrosine kinase inhibitor treatment</p>
+<p>Case study IDing fusion gene between MET and RBPMS (chr 7 &lt;-&gt; chr 8)</p>
+<p>Keep using ‘Churchill’ term for their software….annoying they don’t credit the tools that actually power it (GATK?)</p>
+</div>
+<div id="kaitlin-samocha-hurles" class="section level2">
+<h2>Kaitlin Samocha (Hurles)</h2>
+<p>Evaluating the role of rare variation in children with developmental disorders</p>
+<p>DDD</p>
+<ul>
+<li>represent UK well</li>
+<li>diagnostic rate of 35%</li>
+</ul>
+<p>4,300 trios have 94 genes with high gene burden</p>
+<ul>
+<li>gene test with poisson tests outputting p values for LoF, missense, synonymous</li>
+</ul>
+<p>New approach</p>
+<ul>
+<li>weight different types of mutations separately</li>
+<li>gene score composed of weighted scores</li>
+<li>multiple hypothesis correction (use prior knowledge)</li>
+</ul>
+<p>where do weights come from?</p>
+<ul>
+<li>observations from DDD cohort, comparing DDD enrichment by class (LoF, etc) to CADD</li>
+</ul>
+<p>new method</p>
+<ul>
+<li>finds more genes relative to poisson (old) method</li>
+<li>applying to 10k trios</li>
+</ul>
+<p>inherited variation</p>
+<ul>
+<li>do cases have more rare damaging variants</li>
+<li>cadd &gt; 21</li>
+<li>observed once or more ExAC</li>
+<li>effect size of ~1.7 for probands with affect parents</li>
+<li>~1.2 for other probands</li>
+</ul>
+<p>causative enriched in high pLI genes</p>
+<p>is this from cryptic recessive diagnoses?</p>
+<ul>
+<li>probably not</li>
+<li>high pLI genes not enriched for recessive disease genes</li>
+</ul>
+<p>digenic inheritance?</p>
+<ul>
+<li>parents each have damaging mutations (but dif from each other)</li>
+<li>probably not (no strong enrichment in undiagnosed vs diagnosed)</li>
+</ul>
+</div>
+<div id="tracy-ballinger-semple" class="section level2">
+<h2>Tracy Ballinger (Semple)</h2>
+<p>Modeling Double Strand Breaks to Interrogate Structural Variation in Cancer</p>
+<p>SV (structural variation) prevalent across cancer</p>
+<p>Nonrandom distribution</p>
+<ul>
+<li>chromatin structure, sequence composition, and nuclear organization influence SV</li>
+</ul>
+<p>built Random Forest model that correlates well with real data</p>
+<ul>
+<li>Replication seq, open chromatin (DNase), pol2db, most important features</li>
+<li>predicts well across different cell types</li>
+</ul>
+<p>Compare SV prediction to cancer breakpoints</p>
+<ul>
+<li>ID regions with more or less SV breakpoints than expected</li>
+<li>also “passenger” regions which are not enriched</li>
+</ul>
+<p>cancer ‘coldspots’:</p>
+<ul>
+<li>enriched for active chromatin and deplted in fragile sites</li>
+</ul>
+</div>
+<div id="lucia-spangenberg-naya" class="section level2">
+<h2>Lucia Spangenberg (Naya)</h2>
+<p>Retrieving Charras genomic tracts from the Uruguayan admixed population</p>
+<p>Charras all killed by state 187 years ago</p>
+<p>80 Uruguayan genomes (Just 10 for this project?)</p>
+<p>Q1: Still have Charrua in Uruguayan genomes?</p>
+<p>Calculated local ancestry (rel to EUR or AFR)</p>
+<p>PCA to see clustering of Native Uruguayan. Also had 20 genomes from Simons</p>
+<p>Want to calculate Fst Tree with other ancient/original ameican populations</p>
+<ul>
+<li>clusters with Guarani and Chane (expected!)</li>
+</ul>
+<p>Build protogenome by merging the 10 WGS they did</p>
+<ul>
+<li>99% covered</li>
+</ul>
+</div>
+</div>
+<div id="comparative-evolutionary-metagenomics" class="section level1">
+<h1>Comparative, Evolutionary, Metagenomics</h1>
+<div id="ellen-leffler-kwiatkowski" class="section level2">
+<h2>Ellen Leffler (Kwiatkowski)</h2>
+<p>Paired sequencing of host and parasite genomes in severe malaria cases</p>
+<p>191 million cases / year!</p>
+<p>plasmodium falciparum (most commmon in Africa) and vivax (more common in not Africa)</p>
+<p>MalariaGEN</p>
+<ul>
+<li>GWAS for severe malaria cases (falciparum), matched population controls</li>
+<li>found new structural var in GYPA/B/E</li>
+</ul>
+<p>Big Questions:</p>
+<ul>
+<li>parasite variation?</li>
+<li>genotype &lt;-&gt; parasite susceptibilty?</li>
+<li>co-evolution?</li>
+<li>individual disease risk?</li>
+</ul>
+<p>can we sequence parasite DNA from human blood samples?</p>
+<ul>
+<li>1 - 5 million parasites per ul blood</li>
+<li>napkin math gives 80X+ coverage for over 10,000 parasites / ul</li>
+</ul>
+<p>align WGS to human and parasite genome</p>
+<ul>
+<li>mean 197X coverage</li>
+<li>eyeball median of 100X?</li>
+</ul>
+<p>selective amplification of plasmodium falciparum gneome which gives ~50X enrichment</p>
+<p>1.5 million SNPs total (parasite) 10 million SNPs total (human)</p>
+<p>host-parasite association (looking at merozoite SNPs, which interacts with human)</p>
+<ul>
+<li>get one nice looking peak in parasite gene MSP4 / MSP2 and human GCTN2 and GBGT1</li>
+</ul>
+</div>
+<div id="luca-penso-dolfin-di-palma" class="section level2">
+<h2>Luca Penso-Dolfin (Di Palma)</h2>
+<p>The role of structural variants in the adaptive radiation of African Cichlids</p>
+<p>African cichclids are canonical example of adaptive radition</p>
+<p>Also, are freshwater fish, if you didn’t know</p>
+<p>Hundreds of species, variation in jaw morphology, color, vision, behavior</p>
+<p>Most studies focus on gene evolution</p>
+<p>Looking at structural variation across three great East African lakes</p>
+<p>M. zebra, P. nyererei, A. burtoni, N. brichardi (already sequenced)</p>
+<p>One outgroup (O. niloticus)</p>
+<p>Talking about SV identification using paired end reads and looking for internal distance and split reads</p>
+<ul>
+<li><strong>Is he rolling his own SV caller???</strong></li>
+</ul>
+<p>FIRST NO_TWITTER!</p>
+<ul>
+<li>SV pipeline….which uses existing SV tools….not certain why NO_TWITTER…but I won’t give any details</li>
+</ul>
+<p>duplication net gain of 9.2 events per million years across the four species</p>
+<p>lot fewer inversions</p>
+<ul>
+<li>about 0.5 events per million years</li>
+</ul>
+<p>SECOND NO_TWITTER</p>
+<ul>
+<li>cool enrichment of some genes / GO terms in inversions</li>
+</ul>
+</div>
+<div id="mario-caccamo-niab" class="section level2">
+<h2>Mario Caccamo (NIAB)</h2>
+<p>Understanding the genetic components controlling apomixis</p>
+<p><strong>WHAT IS APOMIXIS I HAVE NO IDEA</strong></p>
+<p><strong>SOMETHING WITH CROPS?</strong></p>
+<p>Plants often have polyploid genomes</p>
+<p>Wheat is hexaploid …. and 17Gb (reminder human is 3Gb)</p>
+<p>There are 60k wheat lines. (<strong>Whoah</strong>)</p>
+<p>Apomixis!</p>
+<ul>
+<li>clonal reproduction through seeds</li>
+<li>asexual reproduction</li>
+</ul>
+<p>Weeping lovegrass</p>
+<ul>
+<li>grass from southern africa</li>
+<li>polyploid</li>
+<li>transcriptome from sexual and asexual
+<ul>
+<li>4 candidate genes</li>
+</ul></li>
+</ul>
+<p>Make diploid -&gt; pacbio + dovetail -&gt; assembly</p>
+<p><strong>OH NO CRAZY VENN DIAGRAM USE AN UpSet YO</strong></p>
+<p>Then sequenced tetraploid and the asexual types and mapped back to assembly</p>
+<p>4 candidate genes missing in 2x assembly</p>
+<ul>
+<li>hypothesis is that they get dropped / incompatible with sexual state</li>
+<li>no mention of the genes</li>
+<li>functional characteriziation work in arabidopsis and rice in progress</li>
+</ul>
+</div>
+<div id="carla-cummins-flicek" class="section level2">
+<h2>Carla Cummins (Flicek)</h2>
+<p>Comparative analysis of hundreds of vertebrate genomes in Ensembl</p>
+<p>What is Ensembl?</p>
+<ul>
+<li>genome stuffs (<strong>my summary</strong>)</li>
+<li><a href="ensembl.org" class="uri">ensembl.org</a></li>
+</ul>
+<p>Data won’t stop coming</p>
+<ul>
+<li>Ensembl release 94</li>
+<li>154 vertebrate genomes</li>
+<li>clade based analysis</li>
+<li>huge jump: 41 teleosts this release</li>
+</ul>
+<p>Bottlenecks:</p>
+<ul>
+<li>all vs all methods scale quadratically
+<ul>
+<li>so try to remove redundancies</li>
+<li>work more within in clades</li>
+</ul></li>
+<li>read/write speeds
+<ul>
+<li>genome in FastA, indexed and read with <a href="https://github.com/Ensembl/Bio-DB-HTS">Bio::DB::HTS (htslib)</a></li>
+</ul></li>
+<li>multiple sequence alignment
+<ul>
+<li>do on server (5x faster)</li>
+</ul></li>
+<li>humans
+<ul>
+<li>automate manual tasks</li>
+<li>infer species tree with Mash and NJ</li>
+</ul></li>
+</ul>
+<p>workflows - rule based (XML) - infer parameters</p>
+<p>get more algorithms on linear growth - ProgressCactus (?) - <a href="https://github.com/glennhickey/progressiveCactus">https://github.com/glennhickey/progressiveCactus ?</a></p>
+</div>
+</div>
