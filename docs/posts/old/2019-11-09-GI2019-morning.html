@@ -1,0 +1,198 @@
+---
+title: "2019 11 09 GI2019 Personal and Medical Genomics"
+author: David McGaughey
+date: '2019-11-09'
+slug: gi2019-day04-morning
+categories:
+  - bioinformatics
+  - gi2019
+  - conferences
+  - talk
+tags:
+  - bioinformatics
+  - gi2019
+  - conferences
+  - talk
+header:
+  caption: ''
+  image: ''
+output:
+  blogdown::html_page:
+    toc: true
+---
+
+
+<div id="TOC">
+<ul>
+<li><a href="#day-4---session-9---personal-and-medical-genomics">Day 4 - Session 9 - PERSONAL AND MEDICAL GENOMICS</a></li>
+<li><a href="#characterization-of-prevalence-and-health-consequences-of-uniparental-disomy-in-four-million-individuals-from-the-general-population">Characterization of prevalence and health consequences of uniparental disomy in four million individuals from the general population</a></li>
+<li><a href="#sub-continental-ancestry-inference-based-on-the-gnomad-dataset-accurately-classifies-patients-at-nch">Sub-continental ancestry inference based on the gnomAD dataset accurately classifies patients at NCH</a></li>
+<li><a href="#patient-stratification-in-the-uks-100k-genomes-projectusing-wgs-and-machine-learning-to-predict-cancer-outcomes">Patient stratification in the UK’s 100k Genomes Project—Using WGS and machine learning to predict cancer outcomes</a></li>
+<li><a href="#inferring-clone--and-haplotype-specific-chromosomal-organization-in-rearranged-cancer-genomes-with-multiple-sequencing-technologies">Inferring clone- and haplotype-specific chromosomal organization in rearranged cancer genomes with multiple sequencing technologies</a></li>
+<li><a href="#identification-and-interpretation-of-common-and-rare-variants-in-relation-to-rare-disease-phenotype-and-outcome">Identification and interpretation of common and rare variants in relation to rare disease phenotype and outcome</a></li>
+<li><a href="#somatic-mutation-status-prediction-by-a-splicing-alteration-based-machine-learning-technique">Somatic mutation status prediction by a splicing-alteration-based machine learning technique</a></li>
+<li><a href="#beyond-accessibilityatac-seq-footprinting-analysis-reveals-dynamics-of-transcription-factor-binding-during-preimplantation-development">Beyond accessibility—ATAC-seq footprinting analysis reveals dynamics of transcription factor binding during preimplantation development</a></li>
+</ul>
+</div>
+
+<div id="day-4---session-9---personal-and-medical-genomics" class="section level1">
+<h1>Day 4 - Session 9 - PERSONAL AND MEDICAL GENOMICS</h1>
+</div>
+<div id="characterization-of-prevalence-and-health-consequences-of-uniparental-disomy-in-four-million-individuals-from-the-general-population" class="section level1">
+<h1>Characterization of prevalence and health consequences of uniparental disomy in four million individuals from the general population</h1>
+<p>Priyanka Nakka, Samuel Pattillo Smith, Anne H. O’Donnell-Luria, Kimberly F. McManus, 23andMe Research Team, Joanna L. Mountain, <strong>Sohini Ramachandran</strong>, Fah Sathirapongsasuti.</p>
+<p><span class="citation">@s_ramach</span></p>
+<p>Paper came out two days ago AJHG</p>
+<p>“Population-level summaries of ROH increase with divergnce from Agrica”
+ROH == Runs of Homozygosity (LONG runs where both chr are identical)</p>
+<p>“Class C ROH”</p>
+<ul>
+<li>don’t know what this is…something about consanguinity?</li>
+<li>oh, &gt;0.8MB?</li>
+</ul>
+<p>Group interested in distribution across human genomes</p>
+<p>23andMe partially sort of funded (personel) this study</p>
+<p>Also uses 23andMe data</p>
+<ul>
+<li>obv</li>
+<li>not even MacArthur has 4 million genomes</li>
+</ul>
+<p>Posting IBD karyogram….from reddit (imgur.com/a/hl6Cd)</p>
+<p>UPD</p>
+<ul>
+<li>both homologs of chr come from one parent</li>
+<li>meiotic oopsie</li>
+</ul>
+<p>3,300 reported in clinical literature</p>
+<ul>
+<li>upd-tl.com/upd.html</li>
+<li>more common on chr 6,7,11, and 15 (most common)</li>
+</ul>
+<p>What is incidence in population (at least 23andMe pop)?</p>
+<p>What are rates of maternal/paternal UPD?</p>
+<p>Three subtypes of UPD</p>
+<ul>
+<li>HetUPD, IsoUPD, Partial IsoUPD</li>
+</ul>
+<p>In 916,712 duos/trios in 23andMe found 199 with UPD</p>
+<ul>
+<li>Maternal UPD 3X more common than Paternal UPD</li>
+<li>different dist across chr than the upd-tl.com data</li>
+</ul>
+<p>Estimate 1/2000 rate (more common than previously estimated)</p>
+<p>Trained log. regression classifier for each chr for each pop to diagnose ROH from UPD (instead of consanguinity)</p>
+<ul>
+<li>used ROH length</li>
+<li>ratio of ROH across chr</li>
+<li>other things I missed</li>
+</ul>
+<p>Found 304 <strong>putative</strong> UPD cases in 1.3 million “singletons”</p>
+<ul>
+<li>recapitulates chr dist. patterns</li>
+<li>found 172 more in UK biobank</li>
+<li>found 0 in the 4,000 duos (not a big sample size)</li>
+</ul>
+</div>
+<div id="sub-continental-ancestry-inference-based-on-the-gnomad-dataset-accurately-classifies-patients-at-nch" class="section level1">
+<h1>Sub-continental ancestry inference based on the gnomAD dataset accurately classifies patients at NCH</h1>
+<p><strong>Andrei Rajkovic</strong>, Defne Ceyhan, Greg Wheeler, Tara Lichtenberg, Ben Kelly, Peter White.</p>
+<p>Trying to better infer ancestry with the gnomad projection</p>
+<p>ML algorithm (gradient boosted decision tree)</p>
+<ul>
+<li>trained on 4000 people (vcf input)</li>
+<li>accuracy defined as true ancestry in top2 (is that too loose?)</li>
+</ul>
+<p>90+ ish accuracy (some ancestries don’t do so well)</p>
+<p>I guess they are relying on self-reported ancestries? Aren’t these notorious for being not so accurate….?</p>
+<ul>
+<li>I asked … and yes they are …. which isn’t a problem that can be dealt with so easily</li>
+</ul>
+</div>
+<div id="patient-stratification-in-the-uks-100k-genomes-projectusing-wgs-and-machine-learning-to-predict-cancer-outcomes" class="section level1">
+<h1>Patient stratification in the UK’s 100k Genomes Project—Using WGS and machine learning to predict cancer outcomes</h1>
+<p><strong>Kate Ridout</strong>, Pauline Robbe, CLL pilot consortium, Anna Schuh.
+Presenter affiliation: University of Oxford, Oxford, United Kingdom. 231</p>
+<p>Kaplan Meier curves</p>
+<ul>
+<li>these plots always bum me out</li>
+<li>death curve</li>
+</ul>
+<p>Going through pipeline to call variants / SV / CNV in somatic tissue</p>
+<ul>
+<li>LOTS of different tools</li>
+<li>even chromHMM … not certain what datasets the chromHMM was built off of</li>
+<li>anyways just super comprehensive, kitchen sink kind of stuff
+<ul>
+<li>so many tools I wonder if they are correcting their p values for the bajillion test/tools they are doing….</li>
+</ul></li>
+</ul>
+<p>showing some case studies….but why not combining all these into one framework….oh here we go I think</p>
+<ul>
+<li>LASSO</li>
+<li>non-negative matrix factorization (NMF)
+<ul>
+<li>combine all features and see patterns, assess against outcomes</li>
+<li>n isn’t super high (200 ish)</li>
+</ul></li>
+<li>several independent-ish models / data / thingies which get merged somehow?
+<ul>
+<li>don’t quite understand architecture…</li>
+</ul></li>
+<li>found a mut sig associated with better outcome (useful to de-prioritze for damaging chemo)</li>
+</ul>
+</div>
+<div id="inferring-clone--and-haplotype-specific-chromosomal-organization-in-rearranged-cancer-genomes-with-multiple-sequencing-technologies" class="section level1">
+<h1>Inferring clone- and haplotype-specific chromosomal organization in rearranged cancer genomes with multiple sequencing technologies</h1>
+<p><strong>Sergey Aganezov</strong>, Fritz Sedlazeck, Sara Goodwin, Gayatri Arun, Isac Lee, Sam Kovaka, Michael Kitsche, Rachel Scherman, Ilya Zban, Vitaly Aksenov, Nikita Alexeev, Robert Wappel, Melissa Kramer, Karen Kostroff, David L. Spector, Winston Timp, Michael S. Schatz, W. Richard McCombie.</p>
+<p>Recover linear genome org from cancer genomes</p>
+<p>Referring to short-read NGS as 2nd gen and long reads as 3rd gen</p>
+<ul>
+<li>will this catch on? Probably not…especially if I misunderstood what happened</li>
+</ul>
+<p>10x Linked Reads + ONT + PacBio</p>
+<ul>
+<li>check concordance</li>
+<li>overlap not great between all three</li>
+<li>A TON were found in both ONT + PacBio
+<ul>
+<li>LOTS of FP for 10x…not a good slide for this tech</li>
+<li>so maybe don’t use 10X LR for SV</li>
+</ul></li>
+</ul>
+<p>Overall finding so many more SV with long reads</p>
+<p>Get to 90% precision/recall at 25X</p>
+<p>Tried to genotype SVs in 1000G - found a few (germline of course). Artifacts? Interesting? Dunno…</p>
+<p>Discussing haplotype resolved chr structure technique</p>
+<ul>
+<li>github.com/izban/contig-covering</li>
+</ul>
+</div>
+<div id="identification-and-interpretation-of-common-and-rare-variants-in-relation-to-rare-disease-phenotype-and-outcome" class="section level1">
+<h1>Identification and interpretation of common and rare variants in relation to rare disease phenotype and outcome</h1>
+<p>Mana Gajapathy, Brandon Wilk, Arthur Weborg, Angelina Uno- Antonison, Alex Moss, Matt Holt, Donna Brown, Melissa Wilk, Camille Birch, Nadiya Sosonkina, <strong>Elizabeth Worthey</strong></p>
+<p>History lesson on how in 2003, “success rate” for rare genetic disease had seq. diagnosis of about 5%. Today is approaching 50%.</p>
+<p>But common genetic disease is ~5% <em>today</em></p>
+<p>Sanger -&gt; Exome -&gt; WGS</p>
+<p>Software / pipelines are curcial in making seq. <strong>useful</strong></p>
+<p>Using many orthogonal datasets and phenotype info (HPO?) to improve filtering</p>
+<p>This software proprietary / custom for UAB?</p>
+<p>varsight:</p>
+<ul>
+<li>biorxiv.org/content/10.1101/532440v2</li>
+<li><a href="https://bmcbioinformatics.biomedcentral.com/articles/10.1186/s12859-019-3026-8" class="uri">https://bmcbioinformatics.biomedcentral.com/articles/10.1186/s12859-019-3026-8</a></li>
+</ul>
+<p>Patient with paterna isodomic UPD….3!!! different diseases with multiple causual genes! Yikes.</p>
+</div>
+<div id="somatic-mutation-status-prediction-by-a-splicing-alteration-based-machine-learning-technique" class="section level1">
+<h1>Somatic mutation status prediction by a splicing-alteration-based machine learning technique</h1>
+<p>Raul N. Mateos, Naoko Iida, Kenichi Chiba, Ai Okada, Yuichi Shiraishi.</p>
+<p>NOT HERE</p>
+<p>Model selection and permutation testing for association studies within a large direct-to-consumer genetic cohort
+<strong>Elena P. Sorokin</strong>, Danny S. Park, Kristin A. Rand, Julie M. Granka, Eurie L. Hong, Kenneth G. Chahine, Catherine A. Ball.</p>
+<p>NOT TWEETABLE</p>
+</div>
+<div id="beyond-accessibilityatac-seq-footprinting-analysis-reveals-dynamics-of-transcription-factor-binding-during-preimplantation-development" class="section level1">
+<h1>Beyond accessibility—ATAC-seq footprinting analysis reveals dynamics of transcription factor binding during preimplantation development</h1>
+<p>Mette Bentsen, Philipp Goymann, Anastasiia Petrova, Hendrik Schultheis, Kathrin Klee, Jens Preussner, Carsten Kuenne, Mario Looso.</p>
+<p>NOT HERE</p>
+</div>

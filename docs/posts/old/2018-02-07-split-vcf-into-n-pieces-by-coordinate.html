@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.32">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="David McGaughey">
+<meta name="dcterms.date" content="2018-02-07">
+
+<title>Split VCF into n pieces by coordinate – David McGaughey</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-8b2e82fe6a3cea854461212fefdda98a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">David McGaughey</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../posts.html"> 
+<span class="menu-text">Posts</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../publications.qmd"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/davemcg"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/david-mcgaughey-772b8013/"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Split VCF into n pieces by coordinate</h1>
+                      </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      <div>
+      <div class="quarto-title-meta-heading">Author</div>
+      <div class="quarto-title-meta-contents">
+               <p>David McGaughey </p>
+            </div>
+    </div>
+      
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">February 7, 2018</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">1</span> Introduction</a></li>
+  <li><a href="#read-in-vcf-header" id="toc-read-in-vcf-header" class="nav-link" data-scroll-target="#read-in-vcf-header"><span class="header-section-number">2</span> Read in vcf header</a></li>
+  <li><a href="#parse-out-chr-contig-sizes" id="toc-parse-out-chr-contig-sizes" class="nav-link" data-scroll-target="#parse-out-chr-contig-sizes"><span class="header-section-number">3</span> Parse out chr / contig sizes</a></li>
+  <li><a href="#split-chr-above-3e7-base-pairs-into-equalish-size-pieces" id="toc-split-chr-above-3e7-base-pairs-into-equalish-size-pieces" class="nav-link" data-scroll-target="#split-chr-above-3e7-base-pairs-into-equalish-size-pieces"><span class="header-section-number">4</span> Split chr above 3e7 base pairs into equal(ish) size pieces</a></li>
+  <li><a href="#print-coordinates-given-a-chromosome-contig" id="toc-print-coordinates-given-a-chromosome-contig" class="nav-link" data-scroll-target="#print-coordinates-given-a-chromosome-contig"><span class="header-section-number">5</span> print coordinates given a chromosome / contig</a></li>
+  <li><a href="#calculate-coordinates" id="toc-calculate-coordinates" class="nav-link" data-scroll-target="#calculate-coordinates"><span class="header-section-number">6</span> calculate coordinates</a></li>
+  <li><a href="#print-em" id="toc-print-em" class="nav-link" data-scroll-target="#print-em"><span class="header-section-number">7</span> print ’em</a></li>
+  <li><a href="#output-em-for-python-input-snakemake" id="toc-output-em-for-python-input-snakemake" class="nav-link" data-scroll-target="#output-em-for-python-input-snakemake"><span class="header-section-number">8</span> output ’em for python input (Snakemake)</a></li>
+  <li><a href="#rscript" id="toc-rscript" class="nav-link" data-scroll-target="#rscript"><span class="header-section-number">9</span> rscript</a></li>
+  <li><a href="#using-the-script-output" id="toc-using-the-script-output" class="nav-link" data-scroll-target="#using-the-script-output"><span class="header-section-number">10</span> Using the script output</a></li>
+  <li><a href="#sessioninfo" id="toc-sessioninfo" class="nav-link" data-scroll-target="#sessioninfo"><span class="header-section-number">11</span> sessionInfo()</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content">
+
+
+
+
+
+<p>(Re)edited: 2025-10-24</p>
+<section id="introduction" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="introduction"><span class="header-section-number">1</span> Introduction</h2>
+<p><a href="https://samtools.github.io/hts-specs/VCFv4.2.pdf">vcf</a> is short for variant call format. It is a text format which stores differences from the “reference” genome.</p>
+<p><a href="https://samtools.github.io/bcftools/bcftools.html">bcftools</a> is a core command line tool for parsing and editing vcf files.</p>
+<p><code>bcftools view -r 1:40000-50000 vcf.gz</code> will output (to stdout) a vcf containing the header and variants on chromosome 1 between coordinates 40,000 and 50,000 base pairs.</p>
+<p>I need to break down a large vcf into smaller pieces to dramatically speed up annotation. Let’s try 100 pieces.</p>
+<p>The human genome is <em>approximately</em> 3 gigabases or 3e9 base pairs.</p>
+<p><span class="math display">\[ \frac{3 * 10^9\ base\ pairs}{100\ pieces} = 3*10^7\ base\ pairs\ per\ piece \]</span></p>
+<p>That’s our target size.</p>
+<p>This is made a bit tricky since the genome is laid by chromosome. So we have to break into 3e7 pieces, accounting for chromosomes. There are also <strong>many</strong> contigs, most of which are well under 3e7 in size. Those can be processed as a group with <code>bcftools</code> by splitting each contig by a <code>,</code>.</p>
+<p>Let’s read in the header. It contains chromosome (and contig) sizes, which I’ve extracted from the vcf with <code>zcat EGAD00001002656.GATK.vcf.gz | head -n 1000 | grep ^## &gt; /home/mcgaugheyd/git/OGVFB_one_offs/mcgaughey/split_VCFs_into_n_pieces/EGAD00001002656.header</code></p>
+</section>
+<section id="read-in-vcf-header" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="read-in-vcf-header"><span class="header-section-number">2</span> Read in vcf header</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>── Attaching packages ─────────────────────────────────────── tidyverse 1.3.2 ──
+✔ ggplot2 3.4.0     ✔ purrr   1.0.1
+✔ tibble  3.1.8     ✔ dplyr   1.1.0
+✔ tidyr   1.3.0     ✔ stringr 1.5.0
+✔ readr   2.1.3     ✔ forcats 1.0.0
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ dplyr::filter() masks stats::filter()
+✖ dplyr::lag()    masks stats::lag()</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(stringr)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>vcf_header <span class="ot">=</span> <span class="fu">scan</span>(<span class="st">'../data/EGAD00001002656.header'</span>, <span class="at">what=</span><span class="st">'character'</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>vcf_header[<span class="fu">grepl</span>(<span class="st">'contig'</span>,vcf_header)]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> [1] "##contig=&lt;ID=1,length=249250621,assembly=b37&gt;"      
+ [2] "##contig=&lt;ID=2,length=243199373,assembly=b37&gt;"      
+ [3] "##contig=&lt;ID=3,length=198022430,assembly=b37&gt;"      
+ [4] "##contig=&lt;ID=4,length=191154276,assembly=b37&gt;"      
+ [5] "##contig=&lt;ID=5,length=180915260,assembly=b37&gt;"      
+ [6] "##contig=&lt;ID=6,length=171115067,assembly=b37&gt;"      
+ [7] "##contig=&lt;ID=7,length=159138663,assembly=b37&gt;"      
+ [8] "##contig=&lt;ID=8,length=146364022,assembly=b37&gt;"      
+ [9] "##contig=&lt;ID=9,length=141213431,assembly=b37&gt;"      
+[10] "##contig=&lt;ID=10,length=135534747,assembly=b37&gt;"     
+[11] "##contig=&lt;ID=11,length=135006516,assembly=b37&gt;"     
+[12] "##contig=&lt;ID=12,length=133851895,assembly=b37&gt;"     
+[13] "##contig=&lt;ID=13,length=115169878,assembly=b37&gt;"     
+[14] "##contig=&lt;ID=14,length=107349540,assembly=b37&gt;"     
+[15] "##contig=&lt;ID=15,length=102531392,assembly=b37&gt;"     
+[16] "##contig=&lt;ID=16,length=90354753,assembly=b37&gt;"      
+[17] "##contig=&lt;ID=17,length=81195210,assembly=b37&gt;"      
+[18] "##contig=&lt;ID=18,length=78077248,assembly=b37&gt;"      
+[19] "##contig=&lt;ID=19,length=59128983,assembly=b37&gt;"      
+[20] "##contig=&lt;ID=20,length=63025520,assembly=b37&gt;"      
+[21] "##contig=&lt;ID=21,length=48129895,assembly=b37&gt;"      
+[22] "##contig=&lt;ID=22,length=51304566,assembly=b37&gt;"      
+[23] "##contig=&lt;ID=X,length=155270560,assembly=b37&gt;"      
+[24] "##contig=&lt;ID=Y,length=59373566,assembly=b37&gt;"       
+[25] "##contig=&lt;ID=MT,length=16569,assembly=b37&gt;"         
+[26] "##contig=&lt;ID=GL000207.1,length=4262,assembly=b37&gt;"  
+[27] "##contig=&lt;ID=GL000226.1,length=15008,assembly=b37&gt;" 
+[28] "##contig=&lt;ID=GL000229.1,length=19913,assembly=b37&gt;" 
+[29] "##contig=&lt;ID=GL000231.1,length=27386,assembly=b37&gt;" 
+[30] "##contig=&lt;ID=GL000210.1,length=27682,assembly=b37&gt;" 
+[31] "##contig=&lt;ID=GL000239.1,length=33824,assembly=b37&gt;" 
+[32] "##contig=&lt;ID=GL000235.1,length=34474,assembly=b37&gt;" 
+[33] "##contig=&lt;ID=GL000201.1,length=36148,assembly=b37&gt;" 
+[34] "##contig=&lt;ID=GL000247.1,length=36422,assembly=b37&gt;" 
+[35] "##contig=&lt;ID=GL000245.1,length=36651,assembly=b37&gt;" 
+[36] "##contig=&lt;ID=GL000197.1,length=37175,assembly=b37&gt;" 
+[37] "##contig=&lt;ID=GL000203.1,length=37498,assembly=b37&gt;" 
+[38] "##contig=&lt;ID=GL000246.1,length=38154,assembly=b37&gt;" 
+[39] "##contig=&lt;ID=GL000249.1,length=38502,assembly=b37&gt;" 
+[40] "##contig=&lt;ID=GL000196.1,length=38914,assembly=b37&gt;" 
+[41] "##contig=&lt;ID=GL000248.1,length=39786,assembly=b37&gt;" 
+[42] "##contig=&lt;ID=GL000244.1,length=39929,assembly=b37&gt;" 
+[43] "##contig=&lt;ID=GL000238.1,length=39939,assembly=b37&gt;" 
+[44] "##contig=&lt;ID=GL000202.1,length=40103,assembly=b37&gt;" 
+[45] "##contig=&lt;ID=GL000234.1,length=40531,assembly=b37&gt;" 
+[46] "##contig=&lt;ID=GL000232.1,length=40652,assembly=b37&gt;" 
+[47] "##contig=&lt;ID=GL000206.1,length=41001,assembly=b37&gt;" 
+[48] "##contig=&lt;ID=GL000240.1,length=41933,assembly=b37&gt;" 
+[49] "##contig=&lt;ID=GL000236.1,length=41934,assembly=b37&gt;" 
+[50] "##contig=&lt;ID=GL000241.1,length=42152,assembly=b37&gt;" 
+[51] "##contig=&lt;ID=GL000243.1,length=43341,assembly=b37&gt;" 
+[52] "##contig=&lt;ID=GL000242.1,length=43523,assembly=b37&gt;" 
+[53] "##contig=&lt;ID=GL000230.1,length=43691,assembly=b37&gt;" 
+[54] "##contig=&lt;ID=GL000237.1,length=45867,assembly=b37&gt;" 
+[55] "##contig=&lt;ID=GL000233.1,length=45941,assembly=b37&gt;" 
+[56] "##contig=&lt;ID=GL000204.1,length=81310,assembly=b37&gt;" 
+[57] "##contig=&lt;ID=GL000198.1,length=90085,assembly=b37&gt;" 
+[58] "##contig=&lt;ID=GL000208.1,length=92689,assembly=b37&gt;" 
+[59] "##contig=&lt;ID=GL000191.1,length=106433,assembly=b37&gt;"
+[60] "##contig=&lt;ID=GL000227.1,length=128374,assembly=b37&gt;"
+[61] "##contig=&lt;ID=GL000228.1,length=129120,assembly=b37&gt;"
+[62] "##contig=&lt;ID=GL000214.1,length=137718,assembly=b37&gt;"
+[63] "##contig=&lt;ID=GL000221.1,length=155397,assembly=b37&gt;"
+[64] "##contig=&lt;ID=GL000209.1,length=159169,assembly=b37&gt;"
+[65] "##contig=&lt;ID=GL000218.1,length=161147,assembly=b37&gt;"
+[66] "##contig=&lt;ID=GL000220.1,length=161802,assembly=b37&gt;"
+[67] "##contig=&lt;ID=GL000213.1,length=164239,assembly=b37&gt;"
+[68] "##contig=&lt;ID=GL000211.1,length=166566,assembly=b37&gt;"
+[69] "##contig=&lt;ID=GL000199.1,length=169874,assembly=b37&gt;"
+[70] "##contig=&lt;ID=GL000217.1,length=172149,assembly=b37&gt;"
+[71] "##contig=&lt;ID=GL000216.1,length=172294,assembly=b37&gt;"
+[72] "##contig=&lt;ID=GL000215.1,length=172545,assembly=b37&gt;"
+[73] "##contig=&lt;ID=GL000205.1,length=174588,assembly=b37&gt;"
+[74] "##contig=&lt;ID=GL000219.1,length=179198,assembly=b37&gt;"
+[75] "##contig=&lt;ID=GL000224.1,length=179693,assembly=b37&gt;"
+[76] "##contig=&lt;ID=GL000223.1,length=180455,assembly=b37&gt;"
+[77] "##contig=&lt;ID=GL000195.1,length=182896,assembly=b37&gt;"
+[78] "##contig=&lt;ID=GL000212.1,length=186858,assembly=b37&gt;"
+[79] "##contig=&lt;ID=GL000222.1,length=186861,assembly=b37&gt;"
+[80] "##contig=&lt;ID=GL000200.1,length=187035,assembly=b37&gt;"
+[81] "##contig=&lt;ID=GL000193.1,length=189789,assembly=b37&gt;"
+[82] "##contig=&lt;ID=GL000194.1,length=191469,assembly=b37&gt;"
+[83] "##contig=&lt;ID=GL000225.1,length=211173,assembly=b37&gt;"
+[84] "##contig=&lt;ID=GL000192.1,length=547496,assembly=b37&gt;"
+[85] "##contig=&lt;ID=NC_007605,length=171823,assembly=b37&gt;" 
+[86] "##contig=&lt;ID=hs37d5,length=35477943,assembly=b37&gt;"  </code></pre>
+</div>
+</div>
+</section>
+<section id="parse-out-chr-contig-sizes" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="parse-out-chr-contig-sizes"><span class="header-section-number">3</span> Parse out chr / contig sizes</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># turn into data frame (well, a tibble)</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>contig_size <span class="ot">&lt;-</span> vcf_header[<span class="fu">grepl</span>(<span class="st">'contig'</span>, vcf_header)] <span class="sc">%&gt;%</span> </span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>() <span class="sc">%&gt;%</span> </span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="dv">1</span>, <span class="st">'header'</span> <span class="ot">=</span> <span class="dv">1</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># separate by ,</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">separate</span>(header, <span class="fu">c</span>(<span class="st">'contig'</span>,<span class="st">'length'</span>,<span class="st">'assembly'</span>),<span class="st">','</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="co"># extract values by splitting against = and taking the last element (first after reversing)</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowwise</span>() <span class="sc">%&gt;%</span> </span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">contig =</span> <span class="fu">str_split</span>(contig,<span class="st">'='</span>)[[<span class="dv">1</span>]] <span class="sc">%&gt;%</span> <span class="fu">gsub</span>(<span class="st">'&gt;'</span>,<span class="st">''</span>,.) <span class="sc">%&gt;%</span> <span class="fu">rev</span>() <span class="sc">%&gt;%</span> .[[<span class="dv">1</span>]],</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>         <span class="at">length =</span> <span class="fu">str_split</span>(length,<span class="st">'='</span>)[[<span class="dv">1</span>]] <span class="sc">%&gt;%</span> <span class="fu">gsub</span>(<span class="st">'&gt;'</span>,<span class="st">''</span>,.) <span class="sc">%&gt;%</span> <span class="fu">rev</span>() <span class="sc">%&gt;%</span> .[[<span class="dv">1</span>]] <span class="sc">%&gt;%</span> <span class="fu">as.numeric</span>(),</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>         <span class="at">assembly =</span> <span class="fu">str_split</span>(assembly,<span class="st">'='</span>)[[<span class="dv">1</span>]] <span class="sc">%&gt;%</span> <span class="fu">gsub</span>(<span class="st">'&gt;'</span>,<span class="st">''</span>,.) <span class="sc">%&gt;%</span> <span class="fu">rev</span>() <span class="sc">%&gt;%</span> .[[<span class="dv">1</span>]])</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>contig_size</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 86 × 3
+# Rowwise: 
+   contig    length assembly
+   &lt;chr&gt;      &lt;dbl&gt; &lt;chr&gt;   
+ 1 1      249250621 b37     
+ 2 2      243199373 b37     
+ 3 3      198022430 b37     
+ 4 4      191154276 b37     
+ 5 5      180915260 b37     
+ 6 6      171115067 b37     
+ 7 7      159138663 b37     
+ 8 8      146364022 b37     
+ 9 9      141213431 b37     
+10 10     135534747 b37     
+# … with 76 more rows</code></pre>
+</div>
+</div>
+</section>
+<section id="split-chr-above-3e7-base-pairs-into-equalish-size-pieces" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="split-chr-above-3e7-base-pairs-into-equalish-size-pieces"><span class="header-section-number">4</span> Split chr above 3e7 base pairs into equal(ish) size pieces</h2>
+<p><code>ceiling</code> will allow intervals a bit less than 3e7 by rounding up the number of pieces per chromsome. Would rather have more splits with less than the target size.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>n_split <span class="ot">&lt;-</span> <span class="cf">function</span>(size){</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  pieces <span class="ot">&lt;-</span> <span class="fu">ceiling</span>(size <span class="sc">/</span> <span class="fl">3e7</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">seq</span>(<span class="dv">1</span>, size, size<span class="sc">/</span>pieces)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="print-coordinates-given-a-chromosome-contig" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="print-coordinates-given-a-chromosome-contig"><span class="header-section-number">5</span> print coordinates given a chromosome / contig</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>n_printer <span class="ot">&lt;-</span> <span class="cf">function</span>(chr) {</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># grab the legnth of chr or contig</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  size <span class="ot">&lt;-</span> contig_size <span class="sc">%&gt;%</span> <span class="fu">filter</span>(contig <span class="sc">==</span> chr) <span class="sc">%&gt;%</span> <span class="fu">pull</span>(length)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># split into ~30e7 sized pieces</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  sequence <span class="ot">&lt;-</span> <span class="fu">n_split</span>(size)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># add the max size to end (plus another base pair since the loop below reduces size by 1 to eliminate overlaps)</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  sequence <span class="ot">&lt;-</span> <span class="fu">c</span>(sequence, size<span class="sc">+</span><span class="dv">1</span>)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>()</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(sequence)){</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    row <span class="ot">&lt;-</span> <span class="fu">cbind</span>(chr, <span class="fu">as.integer</span>(sequence[<span class="fu">max</span>(i<span class="dv">-1</span>,<span class="dv">1</span>)]), <span class="co"># for first row, makes sure you don't pick the 0 position, which doesn't exit</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>                 <span class="fu">as.integer</span>(sequence[i]<span class="sc">-</span><span class="dv">1</span>)) <span class="co"># decrements by one so you don't overlap</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    df <span class="ot">&lt;-</span> <span class="fu">rbind</span>(df, row)</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">colnames</span>(df) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">'chr'</span>,<span class="st">'start'</span>,<span class="st">'end'</span>)</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>  <span class="co"># skip first row which has dummy values</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>  df[<span class="sc">-</span><span class="dv">1</span>,]</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="calculate-coordinates" class="level2" data-number="6">
+<h2 data-number="6" class="anchored" data-anchor-id="calculate-coordinates"><span class="header-section-number">6</span> calculate coordinates</h2>
+<p>Will skip contig &lt; 3e7 (all but hs37d5, which I don’t process, so it will be eliminated). The contigs will be printed comma separated for <code>bcftools view -r</code> purposes.</p>
+<p>How many regions do we have? Should have a bit more than 100.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>regions <span class="ot">&lt;-</span> <span class="fu">data.frame</span>()</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> contig_size <span class="sc">%&gt;%</span> <span class="fu">filter</span>(length <span class="sc">&gt;</span> <span class="fl">3e7</span>, contig <span class="sc">!=</span> <span class="st">'hs37d5'</span>) <span class="sc">%&gt;%</span> <span class="fu">pull</span>(contig)){</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  regions <span class="ot">&lt;-</span> <span class="fu">rbind</span>(regions,(<span class="fu">n_printer</span>(i)))</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>regions <span class="sc">%&gt;%</span> <span class="fu">nrow</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 115</code></pre>
+</div>
+</div>
+</section>
+<section id="print-em" class="level2" data-number="7">
+<h2 data-number="7" class="anchored" data-anchor-id="print-em"><span class="header-section-number">7</span> print ’em</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>regions <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">f =</span> <span class="fu">paste</span>(<span class="fu">paste</span>(chr, start, <span class="at">sep =</span><span class="st">':'</span>), end, <span class="at">sep=</span><span class="st">'-'</span>)) <span class="sc">%&gt;%</span> <span class="fu">select</span>(f)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                         f
+2             1:1-27694513
+3      1:27694514-55389026
+4      1:55389027-83083540
+5     1:83083541-110778053
+6    1:110778054-138472567
+7    1:138472568-166167080
+8    1:166167081-193861594
+9    1:193861595-221556107
+10   1:221556108-249250621
+21            2:1-27022152
+31     2:27022153-54044305
+41     2:54044306-81066457
+51    2:81066458-108088610
+61   2:108088611-135110762
+71   2:135110763-162132915
+81   2:162132916-189155067
+91   2:189155068-216177220
+101  2:216177221-243199373
+22            3:1-28288918
+32     3:28288919-56577837
+42     3:56577838-84866755
+52    3:84866756-113155674
+62   3:113155675-141444592
+72   3:141444593-169733511
+82   3:169733512-198022430
+23            4:1-27307753
+33     4:27307754-54615507
+43     4:54615508-81923261
+53    4:81923262-109231014
+63   4:109231015-136538768
+73   4:136538769-163846522
+83   4:163846523-191154276
+24            5:1-25845037
+34     5:25845038-51690074
+44     5:51690075-77535111
+54    5:77535112-103380148
+64   5:103380149-129225185
+74   5:129225186-155070222
+84   5:155070223-180915260
+25            6:1-28519177
+35     6:28519178-57038355
+45     6:57038356-85557533
+55    6:85557534-114076711
+65   6:114076712-142595889
+75   6:142595890-171115067
+26            7:1-26523110
+36     7:26523111-53046221
+46     7:53046222-79569331
+56    7:79569332-106092442
+66   7:106092443-132615552
+76   7:132615553-159138663
+27            8:1-29272804
+37     8:29272805-58545608
+47     8:58545609-87818413
+57    8:87818414-117091217
+67   8:117091218-146364022
+28            9:1-28242686
+38     9:28242687-56485372
+48     9:56485373-84728058
+58    9:84728059-112970744
+68   9:112970745-141213431
+29           10:1-27106949
+39    10:27106950-54213898
+49    10:54213899-81320848
+59   10:81320849-108427797
+69  10:108427798-135534747
+210          11:1-27001303
+310   11:27001304-54002606
+410   11:54002607-81003909
+510  11:81003910-108005212
+610 11:108005213-135006516
+211          12:1-26770379
+311   12:26770380-53540758
+411   12:53540759-80311137
+511  12:80311138-107081516
+611 12:107081517-133851895
+212          13:1-28792469
+312   13:28792470-57584939
+412   13:57584940-86377408
+512  13:86377409-115169878
+213          14:1-26837385
+313   14:26837386-53674770
+413   14:53674771-80512155
+513  14:80512156-107349540
+214          15:1-25632848
+314   15:25632849-51265696
+414   15:51265697-76898544
+514  15:76898545-102531392
+215          16:1-22588688
+315   16:22588689-45177376
+415   16:45177377-67766064
+515   16:67766065-90354753
+216          17:1-27065070
+316   17:27065071-54130140
+416   17:54130141-81195210
+217          18:1-26025749
+317   18:26025750-52051498
+417   18:52051499-78077248
+218          19:1-29564491
+318   19:29564492-59128983
+219          20:1-21008506
+319   20:21008507-42017013
+418   20:42017014-63025520
+220          21:1-24064947
+320   21:24064948-48129895
+221          22:1-25652283
+321   22:25652284-51304566
+222           X:1-25878426
+322    X:25878427-51756853
+419    X:51756854-77635280
+516   X:77635281-103513706
+612  X:103513707-129392133
+77   X:129392134-155270560
+223           Y:1-29686783
+323    Y:29686784-59373566</code></pre>
+</div>
+</div>
+</section>
+<section id="output-em-for-python-input-snakemake" class="level2" data-number="8">
+<h2 data-number="8" class="anchored" data-anchor-id="output-em-for-python-input-snakemake"><span class="header-section-number">8</span> output ’em for python input (Snakemake)</h2>
+<p>The second write command appends all of the chromosomes or contigs (in this case, just contigs) that are less than 3e7 in length to the output file. It comma separates them, which is how <code>bcftools view -r</code> takes in multiple chromosomes or contigs. The <code>paste(., collapse=',')</code> command at the end collapses the vector of contigs into a string with comma separation.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">write</span>(regions <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">f =</span> <span class="fu">paste</span>(<span class="fu">paste</span>(chr, start, <span class="at">sep =</span><span class="st">':'</span>), end, <span class="at">sep=</span><span class="st">'-'</span>)) <span class="sc">%&gt;%</span> <span class="fu">pull</span>(f), <span class="at">file=</span><span class="st">'vcf_region_split_coords.txt'</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">write</span>(contig_size <span class="sc">%&gt;%</span> <span class="fu">filter</span>(length <span class="sc">&lt;</span> <span class="fl">3e7</span>, contig <span class="sc">!=</span> <span class="st">'hs37d5'</span>) <span class="sc">%&gt;%</span> <span class="fu">pull</span>(contig) <span class="sc">%&gt;%</span> <span class="fu">paste</span>(., <span class="at">collapse=</span><span class="st">','</span>), <span class="at">file=</span><span class="st">'vcf_region_split_coords.txt'</span>, <span class="at">append =</span> T)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="rscript" class="level2" data-number="9">
+<h2 data-number="9" class="anchored" data-anchor-id="rscript"><span class="header-section-number">9</span> rscript</h2>
+<p>I’ve wrapped up the functions and handling as a Rscript that takes the header of a vcf as input and outputs and writes to a user-given file the regions. The script also allows you to select desired number of regions (you will almost always get a few more), the output file name, and the genome size (defaults to human genome). The script is <a href="../data/split_vcf_into_n_pieces.R">here</a>.</p>
+</section>
+<section id="using-the-script-output" class="level2" data-number="10">
+<h2 data-number="10" class="anchored" data-anchor-id="using-the-script-output"><span class="header-section-number">10</span> Using the script output</h2>
+<p>I’m using it in a Snakemake pipeline. <code>bcftools</code> can use it with <code>-R</code> (region) if you run the script like this (see source for comments): <code>Rscript split_vcf_into_n_pieces.R yourVCF.header 200 vcf_region_split_200_coords.txt 3e9 bed</code></p>
+</section>
+<section id="sessioninfo" class="level2" data-number="11">
+<h2 data-number="11" class="anchored" data-anchor-id="sessioninfo"><span class="header-section-number">11</span> sessionInfo()</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>devtools<span class="sc">::</span><span class="fu">session_info</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>─ Session info ───────────────────────────────────────────────────────────────
+ setting  value
+ version  R version 4.2.2 (2022-10-31)
+ os       macOS 14.7.4
+ system   aarch64, darwin20
+ ui       X11
+ language (EN)
+ collate  en_US.UTF-8
+ ctype    en_US.UTF-8
+ tz       America/New_York
+ date     2025-10-24
+ pandoc   3.6.3 @ /Applications/RStudio.app/Contents/Resources/app/quarto/bin/tools/aarch64/ (via rmarkdown)
+
+─ Packages ───────────────────────────────────────────────────────────────────
+ package       * version date (UTC) lib source
+ assertthat      0.2.1   2019-03-21 [1] CRAN (R 4.2.0)
+ backports       1.4.1   2021-12-13 [1] CRAN (R 4.2.0)
+ broom           1.0.3   2023-01-25 [1] CRAN (R 4.2.0)
+ cachem          1.0.6   2021-08-19 [1] CRAN (R 4.2.0)
+ callr           3.7.3   2022-11-02 [1] CRAN (R 4.2.0)
+ cellranger      1.1.0   2016-07-27 [1] CRAN (R 4.2.0)
+ cli             3.6.0   2023-01-09 [1] CRAN (R 4.2.0)
+ colorspace      2.1-0   2023-01-23 [1] CRAN (R 4.2.0)
+ crayon          1.5.2   2022-09-29 [1] CRAN (R 4.2.0)
+ DBI             1.1.3   2022-06-18 [1] CRAN (R 4.2.0)
+ dbplyr          2.3.0   2023-01-16 [1] CRAN (R 4.2.0)
+ devtools        2.4.5   2022-10-11 [1] CRAN (R 4.2.0)
+ digest          0.6.31  2022-12-11 [1] CRAN (R 4.2.0)
+ dplyr         * 1.1.0   2023-01-29 [1] CRAN (R 4.2.0)
+ ellipsis        0.3.2   2021-04-29 [1] CRAN (R 4.2.0)
+ evaluate        0.20    2023-01-17 [1] CRAN (R 4.2.0)
+ fansi           1.0.4   2023-01-22 [1] CRAN (R 4.2.0)
+ fastmap         1.1.0   2021-01-25 [1] CRAN (R 4.2.0)
+ forcats       * 1.0.0   2023-01-29 [1] CRAN (R 4.2.0)
+ fs              1.6.1   2023-02-06 [1] CRAN (R 4.2.0)
+ gargle          1.3.0   2023-01-30 [1] CRAN (R 4.2.0)
+ generics        0.1.3   2022-07-05 [1] CRAN (R 4.2.0)
+ ggplot2       * 3.4.0   2022-11-04 [1] CRAN (R 4.2.0)
+ glue            1.6.2   2022-02-24 [1] CRAN (R 4.2.0)
+ googledrive     2.0.0   2021-07-08 [1] CRAN (R 4.2.0)
+ googlesheets4   1.0.1   2022-08-13 [1] CRAN (R 4.2.0)
+ gtable          0.3.1   2022-09-01 [1] CRAN (R 4.2.0)
+ haven           2.5.1   2022-08-22 [1] CRAN (R 4.2.0)
+ hms             1.1.2   2022-08-19 [1] CRAN (R 4.2.0)
+ htmltools       0.5.4   2022-12-07 [1] CRAN (R 4.2.0)
+ htmlwidgets     1.6.1   2023-01-07 [1] CRAN (R 4.2.0)
+ httpuv          1.6.9   2023-02-14 [1] CRAN (R 4.2.0)
+ httr            1.4.4   2022-08-17 [1] CRAN (R 4.2.0)
+ jsonlite        1.8.4   2022-12-06 [1] CRAN (R 4.2.0)
+ knitr           1.42    2023-01-25 [1] CRAN (R 4.2.0)
+ later           1.3.0   2021-08-18 [1] CRAN (R 4.2.0)
+ lifecycle       1.0.3   2022-10-07 [1] CRAN (R 4.2.0)
+ lubridate       1.9.1   2023-01-24 [1] CRAN (R 4.2.0)
+ magrittr        2.0.3   2022-03-30 [1] CRAN (R 4.2.0)
+ memoise         2.0.1   2021-11-26 [1] CRAN (R 4.2.0)
+ mime            0.12    2021-09-28 [1] CRAN (R 4.2.0)
+ miniUI          0.1.1.1 2018-05-18 [1] CRAN (R 4.2.0)
+ modelr          0.1.10  2022-11-11 [1] CRAN (R 4.2.0)
+ munsell         0.5.0   2018-06-12 [1] CRAN (R 4.2.0)
+ pillar          1.8.1   2022-08-19 [1] CRAN (R 4.2.0)
+ pkgbuild        1.4.0   2022-11-27 [1] CRAN (R 4.2.0)
+ pkgconfig       2.0.3   2019-09-22 [1] CRAN (R 4.2.0)
+ pkgload         1.3.2   2022-11-16 [1] CRAN (R 4.2.0)
+ prettyunits     1.1.1   2020-01-24 [1] CRAN (R 4.2.0)
+ processx        3.8.0   2022-10-26 [1] CRAN (R 4.2.0)
+ profvis         0.3.7   2020-11-02 [1] CRAN (R 4.2.0)
+ promises        1.2.0.1 2021-02-11 [1] CRAN (R 4.2.0)
+ ps              1.7.2   2022-10-26 [1] CRAN (R 4.2.0)
+ purrr         * 1.0.1   2023-01-10 [1] CRAN (R 4.2.0)
+ R6              2.5.1   2021-08-19 [1] CRAN (R 4.2.0)
+ Rcpp            1.0.10  2023-01-22 [1] CRAN (R 4.2.0)
+ readr         * 2.1.3   2022-10-01 [1] CRAN (R 4.2.0)
+ readxl          1.4.1   2022-08-17 [1] CRAN (R 4.2.0)
+ remotes         2.4.2   2021-11-30 [1] CRAN (R 4.2.0)
+ reprex          2.0.2   2022-08-17 [1] CRAN (R 4.2.0)
+ rlang           1.0.6   2022-09-24 [1] CRAN (R 4.2.0)
+ rmarkdown       2.20    2023-01-19 [1] CRAN (R 4.2.0)
+ rstudioapi      0.14    2022-08-22 [1] CRAN (R 4.2.0)
+ rvest           1.0.3   2022-08-19 [1] CRAN (R 4.2.0)
+ scales          1.2.1   2022-08-20 [1] CRAN (R 4.2.0)
+ sessioninfo     1.2.2   2021-12-06 [1] CRAN (R 4.2.0)
+ shiny           1.7.4   2022-12-15 [1] CRAN (R 4.2.0)
+ stringi         1.7.12  2023-01-11 [1] CRAN (R 4.2.0)
+ stringr       * 1.5.0   2022-12-02 [1] CRAN (R 4.2.0)
+ tibble        * 3.1.8   2022-07-22 [1] CRAN (R 4.2.0)
+ tidyr         * 1.3.0   2023-01-24 [1] CRAN (R 4.2.0)
+ tidyselect      1.2.0   2022-10-10 [1] CRAN (R 4.2.0)
+ tidyverse     * 1.3.2   2022-07-18 [1] CRAN (R 4.2.0)
+ timechange      0.2.0   2023-01-11 [1] CRAN (R 4.2.0)
+ tzdb            0.3.0   2022-03-28 [1] CRAN (R 4.2.0)
+ urlchecker      1.0.1   2021-11-30 [1] CRAN (R 4.2.0)
+ usethis         2.1.6   2022-05-25 [1] CRAN (R 4.2.0)
+ utf8            1.2.3   2023-01-31 [1] CRAN (R 4.2.0)
+ vctrs           0.5.2   2023-01-23 [1] CRAN (R 4.2.0)
+ withr           2.5.0   2022-03-03 [1] CRAN (R 4.2.0)
+ xfun            0.37    2023-01-31 [1] CRAN (R 4.2.0)
+ xml2            1.3.3   2021-11-30 [1] CRAN (R 4.2.0)
+ xtable          1.8-4   2019-04-21 [1] CRAN (R 4.2.0)
+ yaml            2.3.7   2023-01-23 [1] CRAN (R 4.2.0)
+
+ [1] /Library/Frameworks/R.framework/Versions/4.2-arm64/Resources/library
+
+──────────────────────────────────────────────────────────────────────────────</code></pre>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

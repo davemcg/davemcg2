@@ -1,0 +1,492 @@
+[
+  {
+    "objectID": "posts.html",
+    "href": "posts.html",
+    "title": "Posts",
+    "section": "",
+    "text": "Order By\n      Default\n      \n        Title\n      \n      \n        Date - Oldest\n      \n      \n        Date - Newest\n      \n      \n        Author\n      \n    \n  \n    \n      \n      \n    \n\n\n\n\n\n\n\n\n\n\nImage Segmentation - SAM\n\n\n\ntransfomers\n\nimage\n\nsegementation\n\nml\n\npython\n\n\n\n\n\n\n\n\n\nOct 28, 2025\n\n\nDavid McGaughey\n\n\n\n\n\n\n\n\n\n\n\n\nLet’s Plot 3: Base pair resolution NGS coverage plots (Part I)\n\n\n\nbioinformatics\n\nLet’s Plot\n\nR\n\n\n\n\n\n\n\n\n\nFeb 7, 2018\n\n\nDavid McGaughey\n\n\n\n\n\n\n\n\n\n\n\n\nSplit VCF into n pieces by coordinate\n\n\n\n\n\n\n\n\nFeb 7, 2018\n\n\nDavid McGaughey\n\n\n\n\n\n\n\n\n\n\n\n\nLet’s Plot 2: Smoothed Lines\n\n\n\nggplot2\n\nLet's Plot\n\nR\n\ntidyverse\n\n\n\n\n\n\n\n\n\nFeb 4, 2018\n\n\nDavid McGaughey\n\n\n\n\n\n\n\n\n\n\n\n\nLet’s Plot 1: Going in circles\n\n\n\nLet’s Plot\n\nR\n\nggplot2\n\ntidyverse\n\n\n\n\n\n\n\n\n\nFeb 1, 2018\n\n\nDavid McGaughey\n\n\n\n\n\n\n\n\n\n\n\n\nWhat is Let’s Plot?\n\n\n\nLet’s Plot\n\nR\n\nggplot2\n\nR\n\ntidyverse\n\n\n\n\n\n\n\n\n\nJan 31, 2018\n\n\nDavid McGaughey\n\n\n\n\n\nNo matching items"
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Welcome",
+    "section": "",
+    "text": "Welcome\nI head the Bioinformatics Group at the Ophthalmic Genetics and Visual Function Branch (OGVFB) of the National Eye Institute. The group is, generally, responsible for analysis of genome-wide data in the branch.\nMy research interests include (re)analysis of public genomics data sets, information project, and genetic variant prioritization in human disease.\nI use bash, python (when necessary), and R (when possible) to get work done.\nThis is a new site to eventually fully replace davemcg.github.io. I’m going to do an awkward set of new posts and slowly porting over old posts before I put the old site down. I cannot really update the old site anymore due to very stupid reasons that involve ARM64 / academic-theme / hugo / blogdown / version-mismatches.\nThis is a personal page. Nothing I post or write here is endorsed or approved by NEI or NIH."
+  },
+  {
+    "objectID": "posts/test-post/index.html",
+    "href": "posts/test-post/index.html",
+    "title": "Test",
+    "section": "",
+    "text": "Header\nTest text"
+  },
+  {
+    "objectID": "posts/post-with-code/index.html",
+    "href": "posts/post-with-code/index.html",
+    "title": "Post With Code",
+    "section": "",
+    "text": "This is a post with executable code.\n\n1 + 1\n\n[1] 2"
+  },
+  {
+    "objectID": "posts/welcome/index.html",
+    "href": "posts/welcome/index.html",
+    "title": "Welcome To My Blog",
+    "section": "",
+    "text": "This is the first post in a Quarto blog. Welcome!\n\nSince this post doesn’t specify an explicit image, the first image in the post will be used in the listing page of posts."
+  },
+  {
+    "objectID": "projects.html",
+    "href": "projects.html",
+    "title": "Projects",
+    "section": "",
+    "text": "No matching items"
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "About this blog"
+  },
+  {
+    "objectID": "posts/old/2018-04-20-easy-bam-downsampling.html",
+    "href": "posts/old/2018-04-20-easy-bam-downsampling.html",
+    "title": "Easy bam downsampling",
+    "section": "",
+    "text": "When you have a set of ChIP-seq (like) files, it is sometimes useful to downsample the larger samples to more closely match most of the samples. Tommy Tang goes into more detail in his blog post.\nUnfortunately the tool suites I use most for bam files (samtools and picard) only downsample to a percentage. Which isn’t ideal when you want your files to be no more than n reads.\nThis post is just a slight one-upping of Tommy Tang’s process to easily downsample a bam. If you do some googling you’ll find lots of boutique tools to downsample. Which I tend to avoid because I don’t want to have to sift through the source to make sure what they are doing looks reasonable and often-times there are dependencies to worry about. For something this simple, there should be a way to pipe together a few commands to get what we want. Which Tommy almost does.\nHis little code snippet is samtools idxstats example.bam | cut -f3 | awk 'BEGIN {total=0} {total += $1} END {print total}'. It sums up the reads present in each chromosome/contig that the bam index holds. It is robust and will work unless the output format idxstats sub-program is altered. Which I think is unlikely.\nThe problem is that you have to do a little more work to get the percentage to feed samtools view -s.\nSo here’s my extension, using awk to calculate the percentage of the bam file to sample if you want to get to n reads. It also will return 1 if your bam file has fewer reads than your target.\nfrac=$( samtools idxstats  input.bam | cut -f3 | awk 'BEGIN {total=0} {total += $1} END {frac=15000000/total; if (frac &gt; 1) {print 1} else {print frac}}' )\nIf you echo $frac you get the downsample percentage: 0.334801 for one of my bam files. You replace the 15000000 (15 million) with whatever you want to the the maximum number of reads.\nIf your bam has fewer than n reads you’ll get back 1.\nYou can then just feed this into samtools view like so: samtools view -bs $frac input.bam &gt; subsample.bam\nPutting it all together we have a nice two step process which fits nicely into an automated pipeline / workflow:\nfrac=$( samtools idxstats  input.bam | cut -f3 | awk 'BEGIN {total=0} {total += $1} END {frac=15000000/total; if (frac &gt; 1) {print 1} else {print frac}}' )\nsamtools view -bs $frac input.bam &gt; subsample.bam\n\nUPDATE\nTommy pointed out that you should run this after you have removed reads that are duplicated, singletons, and low quality. It is not unusual to see bam files with &gt;50% duplicate reads."
+  },
+  {
+    "objectID": "posts/old/2018-05-04-template-for-rmarkdown-reports.html",
+    "href": "posts/old/2018-05-04-template-for-rmarkdown-reports.html",
+    "title": "Template for rmarkdown reports",
+    "section": "",
+    "text": "What is this?\nSince I keep opening up random recent Rmarkdown documents to copy the header to paste into my next document, I figure it would be more efficient to just make a post I could reach from anywhere (with an internet connection).\n\n\nCopy / paste:\n---\ntitle: THE TITLE\nauthor: David McGaughey\ndate: '`r format(Sys.Date(), \"%Y-%m-%d\")`'\noutput: \n  html_notebook:\n    theme: flatly\n    toc: true\n    code_folding: hide\n---\n```{r, message=F, warning=F, include=F}\n# Load Libraries without printing any warnings or messages\nlibrary(tidyverse)\n```\n# Session Info\n```{r}\ndevtools::session_info()\n```"
+  },
+  {
+    "objectID": "posts/old/2018-01-31-what-is-let-s-plot.html",
+    "href": "posts/old/2018-01-31-what-is-let-s-plot.html",
+    "title": "What is Let’s Plot?",
+    "section": "",
+    "text": "(Re)edited: 2025-10-23\nThe concept is simple - I get data from one of the scientists in my group. Or I get my own. Then I demonstrate, step-by-step, how I generate the plot(s). I’ll also toss in some data science concepts occasionally.\nThey are a bit sparse on the words because I’m presenting these in person. But I believe they are clear enough for someone to follow along. Let me know if I’m wrong.\n\nTooling\nI like R. I like ggplot. I like the tidyverse. That’s what I’ll be using.\n\n\nHow can I follow along?\n\nDownload and install R: https://cran.r-project.org/\nDownload and install Rstudio: https://www.rstudio.com/products/rstudio/download/#download\nIn Rstudio install any libraries that throw an error when you run library (LIBRARYNAME) with install.packages(LIBRARYNAME)\nDownload data files (each post should explain how to find them).\nThen you can (largely) go line by line through the blog post"
+  },
+  {
+    "objectID": "posts/old/2018-02-01-let-s-plot-1.html",
+    "href": "posts/old/2018-02-01-let-s-plot-1.html",
+    "title": "Let’s Plot 1: Going in circles",
+    "section": "",
+    "text": "(Re)edited: 2025-10-23"
+  },
+  {
+    "objectID": "posts/old/2018-02-01-let-s-plot-1.html#what-is-going-on",
+    "href": "posts/old/2018-02-01-let-s-plot-1.html#what-is-going-on",
+    "title": "Let’s Plot 1: Going in circles",
+    "section": "What is going on?",
+    "text": "What is going on?\nSee https://davemcg.github.io/post/what-is-let-s-plot/"
+  },
+  {
+    "objectID": "posts/old/2018-02-01-let-s-plot-1.html#where-to-get-the-code-and-data",
+    "href": "posts/old/2018-02-01-let-s-plot-1.html#where-to-get-the-code-and-data",
+    "title": "Let’s Plot 1: Going in circles",
+    "section": "Where to get the code and data?",
+    "text": "Where to get the code and data?\nRmarkdown document: https://github.com/davemcg/Let_us_plot/blob/master/001_polar_figure/polar_plot.Rmd Data: https://github.com/davemcg/Let_us_plot/blob/master/001_polar_figure/polar_values.xlsx\nFirst time making a polar plot….let’s see if ggplot2 can do it."
+  },
+  {
+    "objectID": "posts/old/2018-02-01-let-s-plot-1.html#import-data-with-readxl",
+    "href": "posts/old/2018-02-01-let-s-plot-1.html#import-data-with-readxl",
+    "title": "Let’s Plot 1: Going in circles",
+    "section": "Import data with readxl",
+    "text": "Import data with readxl\n\nlibrary(tidyverse)\n\n── Attaching packages ─────────────────────────────────────── tidyverse 1.3.2 ──\n✔ ggplot2 3.4.0     ✔ purrr   1.0.1\n✔ tibble  3.1.8     ✔ dplyr   1.1.0\n✔ tidyr   1.3.0     ✔ stringr 1.5.0\n✔ readr   2.1.3     ✔ forcats 1.0.0\n── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──\n✖ dplyr::filter() masks stats::filter()\n✖ dplyr::lag()    masks stats::lag()\n\nlibrary(stringr)\npolar_values &lt;- readxl::read_xlsx('~/git/Let_us_plot/001_polar_figure/polar_values.xlsx')\n\nNew names:\n• `` -&gt; `...1`\n• `` -&gt; `...5`\n\npolar_values\n\n# A tibble: 8 × 8\n  ...1                     Od Am…¹ Od Am…² Od Am…³ ...5  Od An…⁴ Od An…⁵ Od An…⁶\n  &lt;chr&gt;                      &lt;dbl&gt;   &lt;dbl&gt;   &lt;dbl&gt; &lt;lgl&gt;   &lt;dbl&gt;   &lt;dbl&gt;   &lt;dbl&gt;\n1 3                           2.1     3.01    2.96 NA       66      67.7    65.7\n2 5                           1.56    1.36    1.54 NA       19.6    14.7   360. \n3 14                          4.79    4.73    4.72 NA      360.    353.    353. \n4 15                          0.35    0.32    0.3  NA      257.    234.    276. \n5 18                          0.91    0.83    1.12 NA      350.    344.    349. \n6 &lt;NA&gt;                       NA      NA      NA    NA       NA      NA      NA  \n7 1,2,3 are the three rea…   NA      NA      NA    NA       NA      NA      NA  \n8 Amp and Angle are paire…   NA      NA      NA    NA       NA      NA      NA  \n# … with abbreviated variable names ¹​`Od Amp1`, ²​`Od Amp2`, ³​`Od Amp3`,\n#   ⁴​`Od Angle1`, ⁵​`Od Angle2`, ⁶​`Od Angle3`"
+  },
+  {
+    "objectID": "posts/old/2018-02-01-let-s-plot-1.html#ok-first-lets-remove-the-notes.",
+    "href": "posts/old/2018-02-01-let-s-plot-1.html#ok-first-lets-remove-the-notes.",
+    "title": "Let’s Plot 1: Going in circles",
+    "section": "OK, first let’s remove the notes.",
+    "text": "OK, first let’s remove the notes.\nWe first slice the first 5 rows, then fix the encoding for Od Amp1, then remove the empty column in between\n\npolar_values &lt;- polar_values %&gt;% \n  slice(1:5) %&gt;% \n  mutate(Patient=as.factor(`...1`)) %&gt;% \n  select(Patient,`Od Amp1`:`Od Amp3`, `Od Angle1`:`Od Angle3`)\npolar_values\n\n# A tibble: 5 × 7\n  Patient `Od Amp1` `Od Amp2` `Od Amp3` `Od Angle1` `Od Angle2` `Od Angle3`\n  &lt;fct&gt;       &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;       &lt;dbl&gt;       &lt;dbl&gt;       &lt;dbl&gt;\n1 3            2.1       3.01      2.96        66          67.7        65.7\n2 5            1.56      1.36      1.54        19.6        14.7       360. \n3 14           4.79      4.73      4.72       360.        353.        353. \n4 15           0.35      0.32      0.3        257.        234.        276. \n5 18           0.91      0.83      1.12       350.        344.        349."
+  },
+  {
+    "objectID": "posts/old/2018-02-01-let-s-plot-1.html#however-we-arent-done.-the-data-is-wide-instead-of-long-and-we-have-mixed-session-ids-amp-1-3-and-angle-1-3-with-the-value-type.",
+    "href": "posts/old/2018-02-01-let-s-plot-1.html#however-we-arent-done.-the-data-is-wide-instead-of-long-and-we-have-mixed-session-ids-amp-1-3-and-angle-1-3-with-the-value-type.",
+    "title": "Let’s Plot 1: Going in circles",
+    "section": "However, we aren’t done. The data is “wide” instead of “long” and we have mixed session IDs (Amp 1-3 and Angle 1-3) with the value type.",
+    "text": "However, we aren’t done. The data is “wide” instead of “long” and we have mixed session IDs (Amp 1-3 and Angle 1-3) with the value type.\nLet’s first deal with the wide issue. If we google “R wide to long” we find this page near the top http://www.cookbook-r.com/Manipulating_data/Converting_data_between_wide_and_long_format/ which tells us that gather is the function we want.\nTest_Session is the name for the column containing Od Amp1 to Od Angle Value is the name for the column holding the test measurements.\n\npolar_values %&gt;% \n  gather(Test_Session, Value, `Od Amp1`:`Od Angle3`) \n\n# A tibble: 30 × 3\n   Patient Test_Session Value\n   &lt;fct&gt;   &lt;chr&gt;        &lt;dbl&gt;\n 1 3       Od Amp1       2.1 \n 2 5       Od Amp1       1.56\n 3 14      Od Amp1       4.79\n 4 15      Od Amp1       0.35\n 5 18      Od Amp1       0.91\n 6 3       Od Amp2       3.01\n 7 5       Od Amp2       1.36\n 8 14      Od Amp2       4.73\n 9 15      Od Amp2       0.32\n10 18      Od Amp2       0.83\n# … with 20 more rows"
+  },
+  {
+    "objectID": "posts/old/2018-02-01-let-s-plot-1.html#now-we-need-to-extract-the-session-123-and-the-test-type-amp-or-angle",
+    "href": "posts/old/2018-02-01-let-s-plot-1.html#now-we-need-to-extract-the-session-123-and-the-test-type-amp-or-angle",
+    "title": "Let’s Plot 1: Going in circles",
+    "section": "Now we need to extract the session (1,2,3) and the test type (Amp or Angle)",
+    "text": "Now we need to extract the session (1,2,3) and the test type (Amp or Angle)\nWe will use the fact that the session is always at the end to our advantage.\nThe str_sub function from the stringr package allows you to pick ‘negative’ positions in the string. So we pick last value and the first to the second last position to get what we need.\n\npolar_values %&gt;% \n  gather(Test_Session, Value, `Od Amp1`:`Od Angle3`) %&gt;% \n  mutate(Session = str_sub(Test_Session, -1), Test = str_sub(Test_Session,1,-2))\n\n# A tibble: 30 × 5\n   Patient Test_Session Value Session Test  \n   &lt;fct&gt;   &lt;chr&gt;        &lt;dbl&gt; &lt;chr&gt;   &lt;chr&gt; \n 1 3       Od Amp1       2.1  1       Od Amp\n 2 5       Od Amp1       1.56 1       Od Amp\n 3 14      Od Amp1       4.79 1       Od Amp\n 4 15      Od Amp1       0.35 1       Od Amp\n 5 18      Od Amp1       0.91 1       Od Amp\n 6 3       Od Amp2       3.01 2       Od Amp\n 7 5       Od Amp2       1.36 2       Od Amp\n 8 14      Od Amp2       4.73 2       Od Amp\n 9 15      Od Amp2       0.32 2       Od Amp\n10 18      Od Amp2       0.83 2       Od Amp\n# … with 20 more rows"
+  },
+  {
+    "objectID": "posts/old/2018-02-01-let-s-plot-1.html#now-we-have-two-value-types-angle-and-amplitude-in-one-column.-so-we-need-to-go-from-long-to-wide-to-split-them-apart.",
+    "href": "posts/old/2018-02-01-let-s-plot-1.html#now-we-have-two-value-types-angle-and-amplitude-in-one-column.-so-we-need-to-go-from-long-to-wide-to-split-them-apart.",
+    "title": "Let’s Plot 1: Going in circles",
+    "section": "Now we have two value types (Angle and Amplitude) in one column. So we need to go from long to wide to split them apart.",
+    "text": "Now we have two value types (Angle and Amplitude) in one column. So we need to go from long to wide to split them apart.\nWe drop the now useless Test_Session column, grab the session number from the end with str_sub, then us the spread function to use the Test and Value columns to get it wide.\n\npolar_values %&gt;% \n  gather(Test_Session, Value, `Od Amp1`:`Od Angle3`) %&gt;% \n  mutate(Session = str_sub(Test_Session, -1), Test = str_sub(Test_Session,1,-2)) %&gt;% \n  select(-Test_Session) %&gt;% \n  spread(Test, Value)\n\n# A tibble: 15 × 4\n   Patient Session `Od Amp` `Od Angle`\n   &lt;fct&gt;   &lt;chr&gt;      &lt;dbl&gt;      &lt;dbl&gt;\n 1 14      1           4.79      360. \n 2 14      2           4.73      353. \n 3 14      3           4.72      353. \n 4 15      1           0.35      257. \n 5 15      2           0.32      234. \n 6 15      3           0.3       276. \n 7 18      1           0.91      350. \n 8 18      2           0.83      344. \n 9 18      3           1.12      349. \n10 3       1           2.1        66  \n11 3       2           3.01       67.7\n12 3       3           2.96       65.7\n13 5       1           1.56       19.6\n14 5       2           1.36       14.7\n15 5       3           1.54      360. \n\n\nBoom. Mic drop."
+  },
+  {
+    "objectID": "posts/old/2018-02-01-let-s-plot-1.html#putting-it-all-together-and-saving-so-we-dont-have-to-see-this-big-code-block-later.",
+    "href": "posts/old/2018-02-01-let-s-plot-1.html#putting-it-all-together-and-saving-so-we-dont-have-to-see-this-big-code-block-later.",
+    "title": "Let’s Plot 1: Going in circles",
+    "section": "Putting it all together and saving so we don’t have to see this big code block later.",
+    "text": "Putting it all together and saving so we don’t have to see this big code block later.\n\nreformatted_values &lt;- \n  polar_values %&gt;% \n  gather(Test_Session, Value, `Od Amp1`:`Od Angle3`) %&gt;% \n  mutate(Session = str_sub(Test_Session, -1), Test = str_sub(Test_Session,1,-2)) %&gt;% \n  select(-Test_Session) %&gt;% \n  spread(Test, Value)\n\nreformatted_values\n\n# A tibble: 15 × 4\n   Patient Session `Od Amp` `Od Angle`\n   &lt;fct&gt;   &lt;chr&gt;      &lt;dbl&gt;      &lt;dbl&gt;\n 1 14      1           4.79      360. \n 2 14      2           4.73      353. \n 3 14      3           4.72      353. \n 4 15      1           0.35      257. \n 5 15      2           0.32      234. \n 6 15      3           0.3       276. \n 7 18      1           0.91      350. \n 8 18      2           0.83      344. \n 9 18      3           1.12      349. \n10 3       1           2.1        66  \n11 3       2           3.01       67.7\n12 3       3           2.96       65.7\n13 5       1           1.56       19.6\n14 5       2           1.36       14.7\n15 5       3           1.54      360."
+  },
+  {
+    "objectID": "posts/old/2018-02-01-let-s-plot-1.html#first-plot.-does-this-work",
+    "href": "posts/old/2018-02-01-let-s-plot-1.html#first-plot.-does-this-work",
+    "title": "Let’s Plot 1: Going in circles",
+    "section": "First plot. Does this work?",
+    "text": "First plot. Does this work?\n\nreformatted_values %&gt;% ggplot(aes(y=`Od Amp`, x=`Od Angle`)) + geom_point()"
+  },
+  {
+    "objectID": "posts/old/2018-02-01-let-s-plot-1.html#but-wait-this-is-a-polar-plot.",
+    "href": "posts/old/2018-02-01-let-s-plot-1.html#but-wait-this-is-a-polar-plot.",
+    "title": "Let’s Plot 1: Going in circles",
+    "section": "But wait, this is a polar plot….",
+    "text": "But wait, this is a polar plot….\nFortunately ggplot has a function to transform cartesian values into polar values: coord_polar\n\nreformatted_values %&gt;% ggplot(aes(y=`Od Amp`, x=`Od Angle`)) + coord_polar() + geom_point()"
+  },
+  {
+    "objectID": "posts/old/2018-02-01-let-s-plot-1.html#not-bad-but-we-have-a-lot-of-little-things-to-do.",
+    "href": "posts/old/2018-02-01-let-s-plot-1.html#not-bad-but-we-have-a-lot-of-little-things-to-do.",
+    "title": "Let’s Plot 1: Going in circles",
+    "section": "Not bad, but we have a lot of little things to do.",
+    "text": "Not bad, but we have a lot of little things to do.\nFirst, I’m suspicious that the ranges of values is from the smallest to the largest. Or maybe 0 to the largest. We can test this by filtering out the bigger values.\n\nreformatted_values %&gt;% \n  filter(`Od Angle` &lt; 300) %&gt;% \n  ggplot(aes(y=`Od Amp`, x=`Od Angle`)) + coord_polar() + geom_point()"
+  },
+  {
+    "objectID": "posts/old/2018-02-01-let-s-plot-1.html#yeah-so-we-need-to-tell-ggplot-what-the-range-of-values-is.",
+    "href": "posts/old/2018-02-01-let-s-plot-1.html#yeah-so-we-need-to-tell-ggplot-what-the-range-of-values-is.",
+    "title": "Let’s Plot 1: Going in circles",
+    "section": "Yeah, so we need to tell ggplot what the range of values is.",
+    "text": "Yeah, so we need to tell ggplot what the range of values is.\n\nreformatted_values %&gt;% filter(`Od Angle` &lt; 300) %&gt;% \n  ggplot(aes(y=`Od Amp`, x=`Od Angle`)) + \n  coord_polar() + \n  geom_point() +\n  scale_x_continuous(limits=c(0,360), breaks = c(0,30,60,90,120,150,180,210,240,270,300,330))"
+  },
+  {
+    "objectID": "posts/old/2018-02-01-let-s-plot-1.html#cool-the-range-goes-to-360-as-expected.-still-a-few-more-things-to-do",
+    "href": "posts/old/2018-02-01-let-s-plot-1.html#cool-the-range-goes-to-360-as-expected.-still-a-few-more-things-to-do",
+    "title": "Let’s Plot 1: Going in circles",
+    "section": "Cool, the range goes to 360 as expected. Still a few more things to do:",
+    "text": "Cool, the range goes to 360 as expected. Still a few more things to do:\n\nRotate the start point so 90 is the top\nChange directions of values from CW to CCW\nAdd color and prettify\n\nWe examine the coord_polar options (type ?coord_polar in the R console) and see that start and direction are options. We want to shift 90 degrees…but the start parameter is in radians. Some quick googling let’s us know that 90 degree ~ 1.57 radians. Let’s use that. And -1 for direction to make it counter clockwise.\n\nreformatted_values %&gt;% \n  ggplot(aes(y=`Od Amp`, x=`Od Angle`)) + \n  coord_polar(start = 1.57, direction = -1) + \n  geom_point() +\n  scale_x_continuous(limits=c(0,360), breaks = c(0,30,60,90,120,150,180,210,240,270,300,330))"
+  },
+  {
+    "objectID": "posts/old/2018-02-01-let-s-plot-1.html#hmm-wrong-way.-want-180-on-the-left-lets-make-it-negative.",
+    "href": "posts/old/2018-02-01-let-s-plot-1.html#hmm-wrong-way.-want-180-on-the-left-lets-make-it-negative.",
+    "title": "Let’s Plot 1: Going in circles",
+    "section": "Hmm, wrong way. (want 180 on the left) Let’s make it negative.",
+    "text": "Hmm, wrong way. (want 180 on the left) Let’s make it negative.\n\nreformatted_values %&gt;% \n  ggplot(aes(y=`Od Amp`, x=`Od Angle`)) + \n  coord_polar(start = -1.57, direction = -1) + \n  geom_point() +\n  scale_x_continuous(limits=c(0,360), breaks = c(0,30,60,90,120,150,180,210,240,270,300,330))"
+  },
+  {
+    "objectID": "posts/old/2018-02-01-let-s-plot-1.html#ok-final-plot-with-some-color-and-geom_point-tweaking",
+    "href": "posts/old/2018-02-01-let-s-plot-1.html#ok-final-plot-with-some-color-and-geom_point-tweaking",
+    "title": "Let’s Plot 1: Going in circles",
+    "section": "OK, Final plot with some color and geom_point tweaking!",
+    "text": "OK, Final plot with some color and geom_point tweaking!\ntheme_bw makes the background white instead of gray, which I prefer\nalpha in geom_point makes the points semi-transparent\nscale_colour_brewer is a nicer color palette, in my opinion\ncolour and shape in ggplot() gives us color and shape for the patients and three sessions\n\nreformatted_values %&gt;% ggplot(aes(y=`Od Amp`, x=`Od Angle`, colour=Patient, shape=Session)) + \n  coord_polar(start = -1.57, direction = -1) + \n  geom_point(size=3, alpha=0.7) + \n  theme_bw() + \n  scale_x_continuous(limits=c(0,360), breaks = c(0,30,60,90,120,150,180,210,240,270,300,330)) + \n  scale_color_brewer(palette ='Set1') + xlab('Angle') + ylab('Amplitude') + ggtitle('OD')"
+  },
+  {
+    "objectID": "posts/old/2018-02-04-let-s-plot-2-smoothed-lines.html",
+    "href": "posts/old/2018-02-04-let-s-plot-2-smoothed-lines.html",
+    "title": "Let’s Plot 2: Smoothed Lines",
+    "section": "",
+    "text": "(Re)edited: 2025-10-23\nData from Aaron Rising."
+  },
+  {
+    "objectID": "posts/old/2018-02-04-let-s-plot-2-smoothed-lines.html#get-data-two-xls-files-from-here",
+    "href": "posts/old/2018-02-04-let-s-plot-2-smoothed-lines.html#get-data-two-xls-files-from-here",
+    "title": "Let’s Plot 2: Smoothed Lines",
+    "section": "Get data (two xls files) from here:",
+    "text": "Get data (two xls files) from here:\n\nhttps://github.com/davemcg/Let_us_plot/tree/master/002_smoothed_lines\nThe rmd is also here if you want the source code\n\nTwo different excel files (Cobra and Eel). Pig names?\nThey have metrics for eye function across time.\nAaron told me to take the ‘first tab’ in each excel file. Which is not the case, as at least to me, ‘Sheet 1’ is empty in both. So I’m using the next tab in both, which is ‘Normalized 2 Base For Comb’"
+  },
+  {
+    "objectID": "posts/old/2018-02-04-let-s-plot-2-smoothed-lines.html#load-data-and-look-at-structure-str",
+    "href": "posts/old/2018-02-04-let-s-plot-2-smoothed-lines.html#load-data-and-look-at-structure-str",
+    "title": "Let’s Plot 2: Smoothed Lines",
+    "section": "Load data and look at structure (str)",
+    "text": "Load data and look at structure (str)\n\nlibrary(tidyverse)\n\n── Attaching packages ─────────────────────────────────────── tidyverse 1.3.2 ──\n✔ ggplot2 3.4.0     ✔ purrr   1.0.1\n✔ tibble  3.1.8     ✔ dplyr   1.1.0\n✔ tidyr   1.3.0     ✔ stringr 1.5.0\n✔ readr   2.1.3     ✔ forcats 1.0.0\n── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──\n✖ dplyr::filter() masks stats::filter()\n✖ dplyr::lag()    masks stats::lag()\n\nlibrary(ggsci)\n\ncobra &lt;- readxl::read_xls('~/git/Let_us_plot/002_smoothed_lines/Cobra 749--_Normalized_Data_.xls', sheet = 'Normalized 2 Base For Comb')\ncobra %&gt;% str()\n\ntibble [187 × 8] (S3: tbl_df/tbl/data.frame)\n $ Pig_Name  : chr [1:187] \"Cobra 749\" \"Cobra 749\" \"Cobra 749\" \"Cobra 749\" ...\n $ Week      : num [1:187] 0 0 0 0 0 0 0 0 0 0 ...\n $ Region    : chr [1:187] \"Healthy_Implant\" \"Healthy_Implant\" \"Healthy_Implant\" \"Healthy_Implant\" ...\n $ Cells     : logi [1:187] FALSE FALSE FALSE FALSE FALSE FALSE ...\n $ Output    : chr [1:187] \"Area-Under-Curve\" \"HFC-Scalar\" \"LFC-Scalar\" \"N1\" ...\n $ GroupCount: num [1:187] 3 3 3 3 3 3 3 3 3 3 ...\n $ Data      : num [1:187] 1 1 1 1 15.7 ...\n $ STD       : num [1:187] 0.0994 0.3493 0.2259 0.1063 0.5774 ...\n\neel &lt;- readxl::read_xls('~/git/Let_us_plot/002_smoothed_lines/Eel 668--_Normalized_Data_.xls', sheet = 'Normalized 2 Base For Comb')\neel %&gt;% str()\n\ntibble [192 × 8] (S3: tbl_df/tbl/data.frame)\n $ Pig_Name  : chr [1:192] \"Eel 668\" \"Eel 668\" \"Eel 668\" \"Eel 668\" ...\n $ Week      : num [1:192] 0 0 0 0 0 0 0 0 0 0 ...\n $ Region    : chr [1:192] \"Healthy_Sham\" \"Healthy_Sham\" \"Healthy_Sham\" \"Healthy_Sham\" ...\n $ Cells     : logi [1:192] FALSE FALSE FALSE FALSE FALSE FALSE ...\n $ Output    : chr [1:192] \"Area-Under-Curve\" \"HFC-Scalar\" \"LFC-Scalar\" \"N1\" ...\n $ GroupCount: num [1:192] 3 3 3 3 3 3 3 3 3 3 ...\n $ Data      : num [1:192] 1 1 1 1 20.7 ...\n $ STD       : num [1:192] 0.0537 0.5141 0.1355 0.0631 0.5774 ..."
+  },
+  {
+    "objectID": "posts/old/2018-02-04-let-s-plot-2-smoothed-lines.html#head-first-few-lines",
+    "href": "posts/old/2018-02-04-let-s-plot-2-smoothed-lines.html#head-first-few-lines",
+    "title": "Let’s Plot 2: Smoothed Lines",
+    "section": "Head (first few lines)",
+    "text": "Head (first few lines)\n\ncobra %&gt;% head()\n\n# A tibble: 6 × 8\n  Pig_Name   Week Region          Cells Output           GroupCount  Data    STD\n  &lt;chr&gt;     &lt;dbl&gt; &lt;chr&gt;           &lt;lgl&gt; &lt;chr&gt;                 &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt;\n1 Cobra 749     0 Healthy_Implant FALSE Area-Under-Curve          3   1   0.0994\n2 Cobra 749     0 Healthy_Implant FALSE HFC-Scalar                3   1   0.349 \n3 Cobra 749     0 Healthy_Implant FALSE LFC-Scalar                3   1   0.226 \n4 Cobra 749     0 Healthy_Implant FALSE N1                        3   1   0.106 \n5 Cobra 749     0 Healthy_Implant FALSE N1-Latency                3  15.7 0.577 \n6 Cobra 749     0 Healthy_Implant FALSE N1-Prom                   3   1   0.177 \n\neel %&gt;% head()\n\n# A tibble: 6 × 8\n  Pig_Name  Week Region       Cells Output           GroupCount  Data    STD\n  &lt;chr&gt;    &lt;dbl&gt; &lt;chr&gt;        &lt;lgl&gt; &lt;chr&gt;                 &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt;\n1 Eel 668      0 Healthy_Sham FALSE Area-Under-Curve          3   1   0.0537\n2 Eel 668      0 Healthy_Sham FALSE HFC-Scalar                3   1   0.514 \n3 Eel 668      0 Healthy_Sham FALSE LFC-Scalar                3   1   0.135 \n4 Eel 668      0 Healthy_Sham FALSE N1                        3   1   0.0631\n5 Eel 668      0 Healthy_Sham FALSE N1-Latency                3  20.7 0.577 \n6 Eel 668      0 Healthy_Sham FALSE N1-Prom                   3   1   0.0781\n\n\nLooks like we have implant (cobra) vs sham (eel)?\nWe have several types of Output (Area-Under-Curve, HFC-Scalar, LFC-Scalar, N1, N1-Latency, N1-Prom, N1-Width, N1P1, N2, N2-Latency, N2-Prom, N2-Width, N2P2, P1, P1-Latency, P1-Prom, P1-Width, P1N2, P2, P2-Latency, P2-Prom, P2-Width, Pos.-Area-Under-Curve, RMS-HFC) which are different variables that have been measured. I asked Aaron what he cared most about and he suggested AUC, N1P1, and Latency"
+  },
+  {
+    "objectID": "posts/old/2018-02-04-let-s-plot-2-smoothed-lines.html#auc-n1p1-latency",
+    "href": "posts/old/2018-02-04-let-s-plot-2-smoothed-lines.html#auc-n1p1-latency",
+    "title": "Let’s Plot 2: Smoothed Lines",
+    "section": "AUC, N1P1, Latency",
+    "text": "AUC, N1P1, Latency\nWe need to get the exact names for those variables\nWe can extract all of the Output values and only print the unique ones\n\neel$Output %&gt;% unique()\n\n [1] \"Area-Under-Curve\"      \"HFC-Scalar\"            \"LFC-Scalar\"           \n [4] \"N1\"                    \"N1-Latency\"            \"N1-Prom\"              \n [7] \"N1-Width\"              \"N1P1\"                  \"N2\"                   \n[10] \"N2-Latency\"            \"N2-Prom\"               \"N2-Width\"             \n[13] \"N2P2\"                  \"P1\"                    \"P1-Latency\"           \n[16] \"P1-Prom\"               \"P1-Width\"              \"P1N2\"                 \n[19] \"P2\"                    \"P2-Latency\"            \"P2-Prom\"              \n[22] \"P2-Width\"              \"Pos.-Area-Under-Curve\" \"RMS-HFC\"              \n\n\nOK, so Area-Under-Curve, N1P1, and N1-Latency are the three variables we’ll take a look at. Or fewer if I get confused.\nLet’s start by just looking at AUC. Generically it is a machine learning measure of how often an algorithm will distinguish the right answer over the wrong one. 1 is perfect. 0 is perfect wrong. 0.5 is a monkey flipping coins. Not sure what it means here."
+  },
+  {
+    "objectID": "posts/old/2018-02-04-let-s-plot-2-smoothed-lines.html#summary-of-eel-and-cobra-auc",
+    "href": "posts/old/2018-02-04-let-s-plot-2-smoothed-lines.html#summary-of-eel-and-cobra-auc",
+    "title": "Let’s Plot 2: Smoothed Lines",
+    "section": "Summary of eel and cobra AUC",
+    "text": "Summary of eel and cobra AUC\nGet the summary data from just the AUC values for each pig\n\ncobra %&gt;% filter(Output == 'Area-Under-Curve') %&gt;% pull(Data) %&gt;% summary()\n\n   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n 0.3653  0.4629  0.6895  0.6989  0.9675  1.0000 \n\neel %&gt;% filter(Output == 'Area-Under-Curve') %&gt;% pull(Data) %&gt;% summary()\n\n   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n 0.6022  0.7717  0.9596  0.8698  0.9959  1.0000 \n\n\nSo the sham (eel) has a better AUC?"
+  },
+  {
+    "objectID": "posts/old/2018-02-04-let-s-plot-2-smoothed-lines.html#what-kind-of-time-points-or-conditions-or-whatever-do-we-have-again",
+    "href": "posts/old/2018-02-04-let-s-plot-2-smoothed-lines.html#what-kind-of-time-points-or-conditions-or-whatever-do-we-have-again",
+    "title": "Let’s Plot 2: Smoothed Lines",
+    "section": "What kind of time points or conditions or whatever do we have again?",
+    "text": "What kind of time points or conditions or whatever do we have again?\n\ncobra %&gt;% filter(Output == 'Area-Under-Curve')\n\n# A tibble: 8 × 8\n  Pig_Name   Week Region          Cells Output           GroupCount  Data    STD\n  &lt;chr&gt;     &lt;dbl&gt; &lt;chr&gt;           &lt;lgl&gt; &lt;chr&gt;                 &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt;\n1 Cobra 749     0 Healthy_Implant FALSE Area-Under-Curve          3 1     0.0994\n2 Cobra 749    14 Healthy_Implant FALSE Area-Under-Curve          3 0.690 0.0877\n3 Cobra 749    35 Healthy_Implant FALSE Area-Under-Curve          3 0.689 0.119 \n4 Cobra 749    58 Healthy_Implant FALSE Area-Under-Curve          3 0.957 0.208 \n5 Cobra 749     0 Implant_NoLx    FALSE Area-Under-Curve          3 1     0.0868\n6 Cobra 749    14 Implant_NoLx    FALSE Area-Under-Curve          3 0.365 0.0964\n7 Cobra 749    35 Implant_NoLx    FALSE Area-Under-Curve          3 0.409 0.102 \n8 Cobra 749    58 Implant_NoLx    FALSE Area-Under-Curve          3 0.481 0.212 \n\n\nOh, we have two kinds or regions. Didn’t see that before. So the above summary doesn’t take that into account."
+  },
+  {
+    "objectID": "posts/old/2018-02-04-let-s-plot-2-smoothed-lines.html#summary-by-pig-and-region",
+    "href": "posts/old/2018-02-04-let-s-plot-2-smoothed-lines.html#summary-by-pig-and-region",
+    "title": "Let’s Plot 2: Smoothed Lines",
+    "section": "Summary by pig and region",
+    "text": "Summary by pig and region\nThis summary is group_by(Region) so we’ll get summary data (mean and median) by Region now\n\ncobra %&gt;% filter(Output == 'Area-Under-Curve') %&gt;% group_by(Region) %&gt;% summarise(mean = mean(Data), median= median(Data))\n\n# A tibble: 2 × 3\n  Region           mean median\n  &lt;chr&gt;           &lt;dbl&gt;  &lt;dbl&gt;\n1 Healthy_Implant 0.834  0.823\n2 Implant_NoLx    0.564  0.445\n\neel %&gt;% filter(Output == 'Area-Under-Curve') %&gt;% group_by(Region) %&gt;% summarise(mean = mean(Data), median= median(Data))\n\n# A tibble: 2 × 3\n  Region        mean median\n  &lt;chr&gt;        &lt;dbl&gt;  &lt;dbl&gt;\n1 Healthy_Sham 0.978  0.992\n2 Implant-Sham 0.761  0.721\n\n\nWe also have time (Week). This will be our x axis when we plot, as this data is sampled across time"
+  },
+  {
+    "objectID": "posts/old/2018-02-04-let-s-plot-2-smoothed-lines.html#plot-auc-by-time-and-region-and-pig",
+    "href": "posts/old/2018-02-04-let-s-plot-2-smoothed-lines.html#plot-auc-by-time-and-region-and-pig",
+    "title": "Let’s Plot 2: Smoothed Lines",
+    "section": "Plot AUC by time and region and pig",
+    "text": "Plot AUC by time and region and pig\nx axis is time, y axis is AUC, and split by region/pig\n\ncobra_eel_AUC &lt;- rbind(cobra %&gt;% filter(Output == 'Area-Under-Curve'), \n                       eel %&gt;% filter(Output == 'Area-Under-Curve'))\ncobra_eel_AUC %&gt;% \n  ggplot(aes(x=Week, y=Data, shape=Region, colour=Region)) + \n   geom_point()"
+  },
+  {
+    "objectID": "posts/old/2018-02-04-let-s-plot-2-smoothed-lines.html#prettier-plot-with-lines-and-more-formatting",
+    "href": "posts/old/2018-02-04-let-s-plot-2-smoothed-lines.html#prettier-plot-with-lines-and-more-formatting",
+    "title": "Let’s Plot 2: Smoothed Lines",
+    "section": "Prettier plot with lines and more formatting",
+    "text": "Prettier plot with lines and more formatting\nUsing the ggsci library with the Nature Publishing Group color scheme (scale_colour_npg())\n\ncobra_eel_AUC %&gt;% \n  ggplot(aes(x=Week, y=Data, colour=Region, shape = Pig_Name)) + \n  geom_point(size=4) + \n  geom_smooth(method = 'loess') + ## this draws the smoothed lines through the four points. It auto picks an algorithm that works. loess was used here\n  theme_bw() + scale_colour_npg() +\n  ylab('AUC') \n\n`geom_smooth()` using formula = 'y ~ x'"
+  },
+  {
+    "objectID": "posts/old/2018-02-04-let-s-plot-2-smoothed-lines.html#n1p1-plot",
+    "href": "posts/old/2018-02-04-let-s-plot-2-smoothed-lines.html#n1p1-plot",
+    "title": "Let’s Plot 2: Smoothed Lines",
+    "section": "N1P1 Plot",
+    "text": "N1P1 Plot\n\nrbind(cobra %&gt;% filter(Output == 'N1P1'), eel %&gt;% filter(Output == 'N1P1')) %&gt;% \n  ggplot(aes(x=Week, y=Data, colour=Region, shape = Pig_Name)) + \n  geom_point(size=4) + \n  geom_smooth() + ## this draws the smoothed lines through the four points. It auto picks an algorithm that works. loess was used here\n  theme_bw() + scale_colour_npg() +\n  ylab('N1P1')\n\n`geom_smooth()` using method = 'loess' and formula = 'y ~ x'"
+  },
+  {
+    "objectID": "posts/old/2018-02-04-let-s-plot-2-smoothed-lines.html#latency-plot",
+    "href": "posts/old/2018-02-04-let-s-plot-2-smoothed-lines.html#latency-plot",
+    "title": "Let’s Plot 2: Smoothed Lines",
+    "section": "Latency plot",
+    "text": "Latency plot\n\nrbind(cobra %&gt;% filter(Output == 'N1-Latency'), eel %&gt;% filter(Output == 'N1-Latency')) %&gt;% \n  ggplot(aes(x=Week, y=Data, colour=Region, shape = Pig_Name)) + \n  geom_point(size=4) + \n  geom_smooth() + ## this draws the smoothed lines through the four points. It auto picks an algorithm that works. loess was used here\n  theme_bw() + scale_colour_npg() +\n  ylab('N1-Latency')\n\n`geom_smooth()` using method = 'loess' and formula = 'y ~ x'"
+  },
+  {
+    "objectID": "posts/old/2018-02-04-let-s-plot-2-smoothed-lines.html#bonus",
+    "href": "posts/old/2018-02-04-let-s-plot-2-smoothed-lines.html#bonus",
+    "title": "Let’s Plot 2: Smoothed Lines",
+    "section": "Bonus",
+    "text": "Bonus\nWe have many variables. We can get a quick sense of how all of the variables separate out the major data categories with a PCA\n\nall_pigs &lt;- rbind(cobra, eel) %&gt;% \n  select(Region, Pig_Name, Week, Output, Data) %&gt;% \n  spread(Output, Data)\n## toss P-Prime-Latency column\nall_pigs &lt;- all_pigs %&gt;% select(-`P-Prime-Latency`)\n## remove columns with NA\nall_pigs &lt;- all_pigs[complete.cases(all_pigs), complete.cases(t(all_pigs))]\npca &lt;- prcomp(all_pigs[,4:ncol(all_pigs)], scale. = T)\n\n## pull out PCA coordinates (pca$x) and add to all_pigs with the cbind\nall_pigs &lt;- cbind(all_pigs, pca$x)\n\nggplot(all_pigs, aes(x=PC1, y=PC4, color=as.factor(Week), shape=Region)) + \n  geom_point(size=5, alpha=0.7) + \n  theme_bw() + \n  scale_colour_npg()"
+  },
+  {
+    "objectID": "posts/old/2018-02-07-let-s-plot-3-part-1.html",
+    "href": "posts/old/2018-02-07-let-s-plot-3-part-1.html",
+    "title": "Let’s Plot 3: Base pair resolution NGS coverage plots (Part I)",
+    "section": "",
+    "text": "(Re)edited: 2025-10-23"
+  },
+  {
+    "objectID": "posts/old/2018-02-07-let-s-plot-3-part-1.html#load-data",
+    "href": "posts/old/2018-02-07-let-s-plot-3-part-1.html#load-data",
+    "title": "Let’s Plot 3: Base pair resolution NGS coverage plots (Part I)",
+    "section": "Load data",
+    "text": "Load data\nThis is a departure from the previous installments, as we are loading in a very processed dataset. The reasons why are numerous:\n\nThe original data is 330mb, compressed\nAfter loading (2 minutes on my quite fast computer) and uncompressing, it takes over 10GB of RAM on my computer\nThe original data needed a severe amount of massaging to make it quickly usable:\n\nAnnotating with gene name\nIdentifying primary transcript for gene\nExpanding range data into row-form*\n\n\n\nmosdepth provides read depth as ranges. So instead of writing a row for each of the three billion+ base pairs, mosdepth collapses adjacent rows with identical read depth together. This is crucial for saving space, especially for exomes, which have huge stretches of zero coverage since only ~3% of the genome is targeted."
+  },
+  {
+    "objectID": "posts/old/2018-02-07-let-s-plot-3-part-1.html#curious",
+    "href": "posts/old/2018-02-07-let-s-plot-3-part-1.html#curious",
+    "title": "Let’s Plot 3: Base pair resolution NGS coverage plots (Part I)",
+    "section": "Curious?",
+    "text": "Curious?\nIf you want to see how I did the above, see Part 2. This post also has some cooler plots."
+  },
+  {
+    "objectID": "posts/old/2018-02-07-let-s-plot-3-part-1.html#data",
+    "href": "posts/old/2018-02-07-let-s-plot-3-part-1.html#data",
+    "title": "Let’s Plot 3: Base pair resolution NGS coverage plots (Part I)",
+    "section": "Data",
+    "text": "Data\ndd_class.csv can be found here\n\nlibrary(tidyverse)\n\n── Attaching packages ─────────────────────────────────────── tidyverse 1.3.2 ──\n✔ ggplot2 3.4.0     ✔ purrr   1.0.1\n✔ tibble  3.1.8     ✔ dplyr   1.1.0\n✔ tidyr   1.3.0     ✔ stringr 1.5.0\n✔ readr   2.1.3     ✔ forcats 1.0.0\n── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──\n✖ dplyr::filter() masks stats::filter()\n✖ dplyr::lag()    masks stats::lag()\n\nlibrary(data.table)\n\n\nAttaching package: 'data.table'\n\nThe following objects are masked from 'package:dplyr':\n\n    between, first, last\n\nThe following object is masked from 'package:purrr':\n\n    transpose\n\nlibrary(cowplot) # you may need to install this with install.packages('cowplot')\ndd_class &lt;- fread('~/git/Let_us_plot/003_coverage/dd_class.csv')\n\nhead(dd_class)\n\n          Transcript Exon Number    Start Chr      End Read_Depth Strand\n1: ENST00000020945.3           0 49831356   8 49831367        108      -\n2: ENST00000020945.3           0 49831357   8 49831367        108      -\n3: ENST00000020945.3           0 49831358   8 49831367        108      -\n4: ENST00000020945.3           0 49831359   8 49831367        108      -\n5: ENST00000020945.3           0 49831360   8 49831367        108      -\n6: ENST00000020945.3           0 49831361   8 49831367        108      -\n   ExonStart  ExonEnd  Name\n1:  49831365 49831547 SNAI2\n2:  49831365 49831547 SNAI2\n3:  49831365 49831547 SNAI2\n4:  49831365 49831547 SNAI2\n5:  49831365 49831547 SNAI2\n6:  49831365 49831547 SNAI2"
+  },
+  {
+    "objectID": "posts/old/2018-02-07-let-s-plot-3-part-1.html#how-many-genes-are-in-this-dataset",
+    "href": "posts/old/2018-02-07-let-s-plot-3-part-1.html#how-many-genes-are-in-this-dataset",
+    "title": "Let’s Plot 3: Base pair resolution NGS coverage plots (Part I)",
+    "section": "How many genes are in this dataset?",
+    "text": "How many genes are in this dataset?\n\ndd_class$Name %&gt;% unique() %&gt;% length()\n\n[1] 118"
+  },
+  {
+    "objectID": "posts/old/2018-02-07-let-s-plot-3-part-1.html#what-genes-are-in-here",
+    "href": "posts/old/2018-02-07-let-s-plot-3-part-1.html#what-genes-are-in-here",
+    "title": "Let’s Plot 3: Base pair resolution NGS coverage plots (Part I)",
+    "section": "What genes are in here?",
+    "text": "What genes are in here?\n\ndd_class$Name %&gt;% unique() %&gt;% sort()\n\n  [1] \"ABCA4\"    \"ABCB6\"    \"AIPL1\"    \"ALDH1A3\"  \"ARL6\"     \"ATF6\"    \n  [7] \"ATOH7\"    \"BBIP1\"    \"BBS1\"     \"BBS10\"    \"BBS12\"    \"BBS5\"    \n [13] \"BBS7\"     \"BBS9\"     \"BCOR\"     \"BMP4\"     \"CACNA1F\"  \"CACNA2D4\"\n [19] \"CASK\"     \"CDHR1\"    \"CEP290\"   \"CHD7\"     \"CNGB3\"    \"CNNM4\"   \n [25] \"COL4A1\"   \"COX7B\"    \"CRX\"      \"CYP1B1\"   \"DCDC1\"    \"EDN3\"    \n [31] \"EDNRB\"    \"ELP4\"     \"FKRP\"     \"FKTN\"     \"FOXC1\"    \"FOXC2\"   \n [37] \"FOXE3\"    \"GDF3\"     \"GDF6\"     \"GNAT2\"    \"HESX1\"    \"HMGB3\"   \n [43] \"HPS1\"     \"HPS3\"     \"HPS4\"     \"HPS5\"     \"HPS6\"     \"INPP5E\"  \n [49] \"ISPD\"     \"KCNJ13\"   \"KCNV2\"    \"KIT\"      \"LAMB2\"    \"LHX2\"    \n [55] \"LYST\"     \"LZTFL1\"   \"MAB21L2\"  \"MFRP\"     \"MITF\"     \"MKKS\"    \n [61] \"MKS1\"     \"MLPH\"     \"MYO5A\"    \"NAA10\"    \"NDP\"      \"NPHP1\"   \n [67] \"NRL\"      \"OCA2\"     \"OTX2\"     \"PAX2\"     \"PAX3\"     \"PAX6\"    \n [73] \"PDE6C\"    \"PDE6H\"    \"PITPNM3\"  \"PITX2\"    \"PITX3\"    \"POMT1\"   \n [79] \"POMT2\"    \"PROM1\"    \"PRPH2\"    \"PRSS56\"   \"RAB18\"    \"RAB27A\"  \n [85] \"RAB3GAP1\" \"RAB3GAP2\" \"RARB\"     \"RAX\"      \"RAX2\"     \"RDH5\"    \n [91] \"RET\"      \"RIMS1\"    \"RPGR\"     \"RPGRIP1\"  \"SDCCAG8\"  \"SEMA4A\"  \n [97] \"SHH\"      \"SIX3\"     \"SIX6\"     \"SLC24A5\"  \"SLC25A1\"  \"SLC38A8\" \n[103] \"SLC45A2\"  \"SNAI2\"    \"SNX3\"     \"SOX10\"    \"SOX2\"     \"SOX3\"    \n[109] \"STRA6\"    \"TENM3\"    \"TMEM98\"   \"TRIM32\"   \"TTC8\"     \"TTLL5\"   \n[115] \"UNC119\"   \"VAX1\"     \"VSX2\"     \"ZEB2\""
+  },
+  {
+    "objectID": "posts/old/2018-02-07-let-s-plot-3-part-1.html#how-many-data-points-bases-per-gene",
+    "href": "posts/old/2018-02-07-let-s-plot-3-part-1.html#how-many-data-points-bases-per-gene",
+    "title": "Let’s Plot 3: Base pair resolution NGS coverage plots (Part I)",
+    "section": "How many data points (bases) per gene?",
+    "text": "How many data points (bases) per gene?\n\ndd_class %&gt;% \n  group_by(Name) %&gt;% \n  summarise(Count=n())\n\n# A tibble: 118 × 2\n   Name    Count\n   &lt;chr&gt;   &lt;int&gt;\n 1 ABCA4    6804\n 2 ABCB6    2527\n 3 AIPL1    1159\n 4 ALDH1A3  1550\n 5 ARL6      569\n 6 ATF6     2008\n 7 ATOH7     457\n 8 BBIP1     220\n 9 BBS1     1773\n10 BBS10    2172\n# … with 108 more rows"
+  },
+  {
+    "objectID": "posts/old/2018-02-07-let-s-plot-3-part-1.html#how-many-exons-per-gene",
+    "href": "posts/old/2018-02-07-let-s-plot-3-part-1.html#how-many-exons-per-gene",
+    "title": "Let’s Plot 3: Base pair resolution NGS coverage plots (Part I)",
+    "section": "How many exons per gene?",
+    "text": "How many exons per gene?\n\ndd_class %&gt;% \n  select(Name, `Exon Number`) %&gt;% \n  unique() %&gt;% \n  group_by(Name) %&gt;% \n  summarise(Count = n())\n\n# A tibble: 118 × 2\n   Name    Count\n   &lt;chr&gt;   &lt;int&gt;\n 1 ABCA4      50\n 2 ABCB6      19\n 3 AIPL1       6\n 4 ALDH1A3    13\n 5 ARL6        7\n 6 ATF6       16\n 7 ATOH7       1\n 8 BBIP1       2\n 9 BBS1       17\n10 BBS10       2\n# … with 108 more rows"
+  },
+  {
+    "objectID": "posts/old/2018-02-07-let-s-plot-3-part-1.html#how-many-base-pairs-of-abca4-well-abca4-exons-is-covered-by-more-than-10-reads",
+    "href": "posts/old/2018-02-07-let-s-plot-3-part-1.html#how-many-base-pairs-of-abca4-well-abca4-exons-is-covered-by-more-than-10-reads",
+    "title": "Let’s Plot 3: Base pair resolution NGS coverage plots (Part I)",
+    "section": "How many base pairs of ABCA4 (well, ABCA4 exons) is covered by more than 10 reads?",
+    "text": "How many base pairs of ABCA4 (well, ABCA4 exons) is covered by more than 10 reads?\nBase R style\n\n# Grab the Read_Depth vector from the data frame filtered by ABCA4 values\ndepth_abca4 &lt;- dd_class %&gt;% \n  filter(Name=='ABCA4') %&gt;% \n  pull(Read_Depth)\nsum(depth_abca4 &gt; 10)\n\n[1] 6803"
+  },
+  {
+    "objectID": "posts/old/2018-02-07-let-s-plot-3-part-1.html#reads",
+    "href": "posts/old/2018-02-07-let-s-plot-3-part-1.html#reads",
+    "title": "Let’s Plot 3: Base pair resolution NGS coverage plots (Part I)",
+    "section": "5 reads?",
+    "text": "5 reads?\n\nsum(depth_abca4 &gt; 5)\n\n[1] 6804"
+  },
+  {
+    "objectID": "posts/old/2018-02-07-let-s-plot-3-part-1.html#lets-check-all-of-the-genes-to-see-which-are-the-worst-covered",
+    "href": "posts/old/2018-02-07-let-s-plot-3-part-1.html#lets-check-all-of-the-genes-to-see-which-are-the-worst-covered",
+    "title": "Let’s Plot 3: Base pair resolution NGS coverage plots (Part I)",
+    "section": "Let’s check all of the genes to see which are the worst covered",
+    "text": "Let’s check all of the genes to see which are the worst covered\n\ndd_class %&gt;% \n  group_by(Name) %&gt;% \n  summarise(Total_Bases = n(),\n            LT5 = sum(Read_Depth &lt; 5),\n            LT10 = sum(Read_Depth &lt; 10),\n            Good = sum(Read_Depth &gt;= 10),\n            P5 = LT5 / Total_Bases,\n            P10 = LT10 / Total_Bases) %&gt;% \n  arrange(-P10)\n\n# A tibble: 118 × 7\n   Name    Total_Bases   LT5  LT10  Good      P5     P10\n   &lt;chr&gt;         &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt;   &lt;dbl&gt;   &lt;dbl&gt;\n 1 BBIP1           220     0    61   159 0       0.277  \n 2 ISPD           1339     0    57  1282 0       0.0426 \n 3 CASK           2778     0    79  2699 0       0.0284 \n 4 NAA10           725     0    10   715 0       0.0138 \n 5 CNGB3          2436     0    18  2418 0       0.00739\n 6 LYST          11400    13    66 11334 0.00114 0.00579\n 7 PROM1          2601     0     8  2593 0       0.00308\n 8 RET            3348     0     9  3339 0       0.00269\n 9 CEP290         7456     0    18  7438 0       0.00241\n10 SLC25A1         933     0     2   931 0       0.00214\n# … with 108 more rows"
+  },
+  {
+    "objectID": "posts/old/2018-02-07-let-s-plot-3-part-1.html#we-can-visually-display-the-data-also",
+    "href": "posts/old/2018-02-07-let-s-plot-3-part-1.html#we-can-visually-display-the-data-also",
+    "title": "Let’s Plot 3: Base pair resolution NGS coverage plots (Part I)",
+    "section": "We can visually display the data, also",
+    "text": "We can visually display the data, also\n\ndd_class %&gt;% \n  ggplot(aes(x=Read_Depth, group=Name)) +\n  geom_density()"
+  },
+  {
+    "objectID": "posts/old/2018-02-07-let-s-plot-3-part-1.html#hard-to-see-what-is-going-on-lets-make-little-plots-for-each-gene",
+    "href": "posts/old/2018-02-07-let-s-plot-3-part-1.html#hard-to-see-what-is-going-on-lets-make-little-plots-for-each-gene",
+    "title": "Let’s Plot 3: Base pair resolution NGS coverage plots (Part I)",
+    "section": "Hard to see what is going on, let’s make little plots for each gene",
+    "text": "Hard to see what is going on, let’s make little plots for each gene\n\ndd_class %&gt;% \n  ggplot(aes(x=Read_Depth, group=Name)) +\n  facet_wrap(~Name) + \n  geom_density()\n\n\n\n\n\n\n\n\n##"
+  },
+  {
+    "objectID": "posts/old/2018-02-07-let-s-plot-3-part-1.html#where-are-genes-poorly-covered",
+    "href": "posts/old/2018-02-07-let-s-plot-3-part-1.html#where-are-genes-poorly-covered",
+    "title": "Let’s Plot 3: Base pair resolution NGS coverage plots (Part I)",
+    "section": "Where are genes poorly covered?",
+    "text": "Where are genes poorly covered?\n\nBBIP1\n\ndd_class %&gt;% filter(Name=='BBIP1') %&gt;% \n  ggplot(aes(x=Start, y=Read_Depth)) + \n  facet_wrap(~`Exon Number`, scales = 'free_x', nrow=1, strip.position = 'bottom') + \n  geom_point(size=0.1) + theme_minimal() +\n  theme(axis.text.x=element_blank(), \n        axis.ticks.x = element_blank(), \n        panel.grid.minor = element_blank(), \n        panel.grid.major.x = element_blank(),\n        legend.position = 'none') + \n  ylab('Depth') + \n  xlab('Exon Number')"
+  },
+  {
+    "objectID": "posts/old/2018-02-07-let-s-plot-3-part-1.html#make-a-coverage-plot-for-many-genes-this-is-advanced-stuff",
+    "href": "posts/old/2018-02-07-let-s-plot-3-part-1.html#make-a-coverage-plot-for-many-genes-this-is-advanced-stuff",
+    "title": "Let’s Plot 3: Base pair resolution NGS coverage plots (Part I)",
+    "section": "Make a coverage plot for many genes (This is advanced stuff!!!)",
+    "text": "Make a coverage plot for many genes (This is advanced stuff!!!)\n\ngene_list &lt;- c('ABCA4', 'PITX2','VSX2','RPGR','SOX10')\n\n# set a custom color that will work even if a category is missing\nscale_colour_custom &lt;- function(...){\n  ggplot2:::manual_scale('colour', \n                         values = setNames(c('darkred', 'red', 'black'),\n                                           c('&lt; 10 Reads','&lt; 20 Reads','&gt;= 20 Reads')), \n                         ...)\n}\n\nplot_maker &lt;- function(gene){\n  num_of_exons &lt;- dd_class%&gt;% filter(Name==gene) %&gt;% pull(`Exon Number`) %&gt;% as.numeric() %&gt;% max()\n   # expand to create a row for each sequence and fill in previous values\n  dd_class %&gt;% filter(Name==gene) %&gt;%\n    mutate(`Exon Number`= factor(`Exon Number`,levels=0:num_of_exons)) %&gt;%  \n    ggplot(aes(x=Start, y=Read_Depth)) + \n    facet_wrap(~`Exon Number`, scales = 'free_x', nrow=1, strip.position = 'bottom') + \n    geom_point(size=0.1) + theme_minimal() + scale_colour_custom() +\n    theme(axis.text.x=element_blank(), \n          axis.ticks.x = element_blank(), \n          panel.grid.minor = element_blank(), \n          panel.grid.major.x = element_blank(),\n          legend.position = 'none') + \n    ylab('Depth') + \n    xlab(gene)\n}\n\nplots &lt;- list()\nfor (i in gene_list){\n  plots[[i]] &lt;- plot_maker(i)\n}\n\nplot_grid(plotlist = plots, ncol=1)\n\n\n\n\n\ndevtools::session_info()\n\n─ Session info ───────────────────────────────────────────────────────────────\n setting  value\n version  R version 4.2.2 (2022-10-31)\n os       macOS 14.7.4\n system   aarch64, darwin20\n ui       X11\n language (EN)\n collate  en_US.UTF-8\n ctype    en_US.UTF-8\n tz       America/New_York\n date     2025-10-23\n pandoc   3.6.3 @ /Applications/RStudio.app/Contents/Resources/app/quarto/bin/tools/aarch64/ (via rmarkdown)\n\n─ Packages ───────────────────────────────────────────────────────────────────\n package       * version date (UTC) lib source\n assertthat      0.2.1   2019-03-21 [1] CRAN (R 4.2.0)\n backports       1.4.1   2021-12-13 [1] CRAN (R 4.2.0)\n broom           1.0.3   2023-01-25 [1] CRAN (R 4.2.0)\n cachem          1.0.6   2021-08-19 [1] CRAN (R 4.2.0)\n callr           3.7.3   2022-11-02 [1] CRAN (R 4.2.0)\n cellranger      1.1.0   2016-07-27 [1] CRAN (R 4.2.0)\n cli             3.6.0   2023-01-09 [1] CRAN (R 4.2.0)\n colorspace      2.1-0   2023-01-23 [1] CRAN (R 4.2.0)\n cowplot       * 1.1.1   2020-12-30 [1] CRAN (R 4.2.0)\n crayon          1.5.2   2022-09-29 [1] CRAN (R 4.2.0)\n data.table    * 1.14.6  2022-11-16 [1] CRAN (R 4.2.0)\n DBI             1.1.3   2022-06-18 [1] CRAN (R 4.2.0)\n dbplyr          2.3.0   2023-01-16 [1] CRAN (R 4.2.0)\n devtools        2.4.5   2022-10-11 [1] CRAN (R 4.2.0)\n digest          0.6.31  2022-12-11 [1] CRAN (R 4.2.0)\n dplyr         * 1.1.0   2023-01-29 [1] CRAN (R 4.2.0)\n ellipsis        0.3.2   2021-04-29 [1] CRAN (R 4.2.0)\n evaluate        0.20    2023-01-17 [1] CRAN (R 4.2.0)\n fansi           1.0.4   2023-01-22 [1] CRAN (R 4.2.0)\n farver          2.1.1   2022-07-06 [1] CRAN (R 4.2.0)\n fastmap         1.1.0   2021-01-25 [1] CRAN (R 4.2.0)\n forcats       * 1.0.0   2023-01-29 [1] CRAN (R 4.2.0)\n fs              1.6.1   2023-02-06 [1] CRAN (R 4.2.0)\n gargle          1.3.0   2023-01-30 [1] CRAN (R 4.2.0)\n generics        0.1.3   2022-07-05 [1] CRAN (R 4.2.0)\n ggplot2       * 3.4.0   2022-11-04 [1] CRAN (R 4.2.0)\n glue            1.6.2   2022-02-24 [1] CRAN (R 4.2.0)\n googledrive     2.0.0   2021-07-08 [1] CRAN (R 4.2.0)\n googlesheets4   1.0.1   2022-08-13 [1] CRAN (R 4.2.0)\n gtable          0.3.1   2022-09-01 [1] CRAN (R 4.2.0)\n haven           2.5.1   2022-08-22 [1] CRAN (R 4.2.0)\n hms             1.1.2   2022-08-19 [1] CRAN (R 4.2.0)\n htmltools       0.5.4   2022-12-07 [1] CRAN (R 4.2.0)\n htmlwidgets     1.6.1   2023-01-07 [1] CRAN (R 4.2.0)\n httpuv          1.6.9   2023-02-14 [1] CRAN (R 4.2.0)\n httr            1.4.4   2022-08-17 [1] CRAN (R 4.2.0)\n jsonlite        1.8.4   2022-12-06 [1] CRAN (R 4.2.0)\n knitr           1.42    2023-01-25 [1] CRAN (R 4.2.0)\n labeling        0.4.2   2020-10-20 [1] CRAN (R 4.2.0)\n later           1.3.0   2021-08-18 [1] CRAN (R 4.2.0)\n lifecycle       1.0.3   2022-10-07 [1] CRAN (R 4.2.0)\n lubridate       1.9.1   2023-01-24 [1] CRAN (R 4.2.0)\n magrittr        2.0.3   2022-03-30 [1] CRAN (R 4.2.0)\n memoise         2.0.1   2021-11-26 [1] CRAN (R 4.2.0)\n mime            0.12    2021-09-28 [1] CRAN (R 4.2.0)\n miniUI          0.1.1.1 2018-05-18 [1] CRAN (R 4.2.0)\n modelr          0.1.10  2022-11-11 [1] CRAN (R 4.2.0)\n munsell         0.5.0   2018-06-12 [1] CRAN (R 4.2.0)\n pillar          1.8.1   2022-08-19 [1] CRAN (R 4.2.0)\n pkgbuild        1.4.0   2022-11-27 [1] CRAN (R 4.2.0)\n pkgconfig       2.0.3   2019-09-22 [1] CRAN (R 4.2.0)\n pkgload         1.3.2   2022-11-16 [1] CRAN (R 4.2.0)\n prettyunits     1.1.1   2020-01-24 [1] CRAN (R 4.2.0)\n processx        3.8.0   2022-10-26 [1] CRAN (R 4.2.0)\n profvis         0.3.7   2020-11-02 [1] CRAN (R 4.2.0)\n promises        1.2.0.1 2021-02-11 [1] CRAN (R 4.2.0)\n ps              1.7.2   2022-10-26 [1] CRAN (R 4.2.0)\n purrr         * 1.0.1   2023-01-10 [1] CRAN (R 4.2.0)\n R6              2.5.1   2021-08-19 [1] CRAN (R 4.2.0)\n Rcpp            1.0.10  2023-01-22 [1] CRAN (R 4.2.0)\n readr         * 2.1.3   2022-10-01 [1] CRAN (R 4.2.0)\n readxl          1.4.1   2022-08-17 [1] CRAN (R 4.2.0)\n remotes         2.4.2   2021-11-30 [1] CRAN (R 4.2.0)\n reprex          2.0.2   2022-08-17 [1] CRAN (R 4.2.0)\n rlang           1.0.6   2022-09-24 [1] CRAN (R 4.2.0)\n rmarkdown       2.20    2023-01-19 [1] CRAN (R 4.2.0)\n rstudioapi      0.14    2022-08-22 [1] CRAN (R 4.2.0)\n rvest           1.0.3   2022-08-19 [1] CRAN (R 4.2.0)\n scales          1.2.1   2022-08-20 [1] CRAN (R 4.2.0)\n sessioninfo     1.2.2   2021-12-06 [1] CRAN (R 4.2.0)\n shiny           1.7.4   2022-12-15 [1] CRAN (R 4.2.0)\n stringi         1.7.12  2023-01-11 [1] CRAN (R 4.2.0)\n stringr       * 1.5.0   2022-12-02 [1] CRAN (R 4.2.0)\n tibble        * 3.1.8   2022-07-22 [1] CRAN (R 4.2.0)\n tidyr         * 1.3.0   2023-01-24 [1] CRAN (R 4.2.0)\n tidyselect      1.2.0   2022-10-10 [1] CRAN (R 4.2.0)\n tidyverse     * 1.3.2   2022-07-18 [1] CRAN (R 4.2.0)\n timechange      0.2.0   2023-01-11 [1] CRAN (R 4.2.0)\n tzdb            0.3.0   2022-03-28 [1] CRAN (R 4.2.0)\n urlchecker      1.0.1   2021-11-30 [1] CRAN (R 4.2.0)\n usethis         2.1.6   2022-05-25 [1] CRAN (R 4.2.0)\n utf8            1.2.3   2023-01-31 [1] CRAN (R 4.2.0)\n vctrs           0.5.2   2023-01-23 [1] CRAN (R 4.2.0)\n withr           2.5.0   2022-03-03 [1] CRAN (R 4.2.0)\n xfun            0.37    2023-01-31 [1] CRAN (R 4.2.0)\n xml2            1.3.3   2021-11-30 [1] CRAN (R 4.2.0)\n xtable          1.8-4   2019-04-21 [1] CRAN (R 4.2.0)\n yaml            2.3.7   2023-01-23 [1] CRAN (R 4.2.0)\n\n [1] /Library/Frameworks/R.framework/Versions/4.2-arm64/Resources/library\n\n──────────────────────────────────────────────────────────────────────────────"
+  },
+  {
+    "objectID": "posts/old/2018-02-07-split-vcf-into-n-pieces-by-coordinate.html",
+    "href": "posts/old/2018-02-07-split-vcf-into-n-pieces-by-coordinate.html",
+    "title": "Split VCF into n pieces by coordinate",
+    "section": "",
+    "text": "(Re)edited: 2025-10-24"
+  },
+  {
+    "objectID": "posts/old/2018-02-07-split-vcf-into-n-pieces-by-coordinate.html#introduction",
+    "href": "posts/old/2018-02-07-split-vcf-into-n-pieces-by-coordinate.html#introduction",
+    "title": "Split VCF into n pieces by coordinate",
+    "section": "1 Introduction",
+    "text": "1 Introduction\nvcf is short for variant call format. It is a text format which stores differences from the “reference” genome.\nbcftools is a core command line tool for parsing and editing vcf files.\nbcftools view -r 1:40000-50000 vcf.gz will output (to stdout) a vcf containing the header and variants on chromosome 1 between coordinates 40,000 and 50,000 base pairs.\nI need to break down a large vcf into smaller pieces to dramatically speed up annotation. Let’s try 100 pieces.\nThe human genome is approximately 3 gigabases or 3e9 base pairs.\n\\[ \\frac{3 * 10^9\\ base\\ pairs}{100\\ pieces} = 3*10^7\\ base\\ pairs\\ per\\ piece \\]\nThat’s our target size.\nThis is made a bit tricky since the genome is laid by chromosome. So we have to break into 3e7 pieces, accounting for chromosomes. There are also many contigs, most of which are well under 3e7 in size. Those can be processed as a group with bcftools by splitting each contig by a ,.\nLet’s read in the header. It contains chromosome (and contig) sizes, which I’ve extracted from the vcf with zcat EGAD00001002656.GATK.vcf.gz | head -n 1000 | grep ^## &gt; /home/mcgaugheyd/git/OGVFB_one_offs/mcgaughey/split_VCFs_into_n_pieces/EGAD00001002656.header"
+  },
+  {
+    "objectID": "posts/old/2018-02-07-split-vcf-into-n-pieces-by-coordinate.html#read-in-vcf-header",
+    "href": "posts/old/2018-02-07-split-vcf-into-n-pieces-by-coordinate.html#read-in-vcf-header",
+    "title": "Split VCF into n pieces by coordinate",
+    "section": "2 Read in vcf header",
+    "text": "2 Read in vcf header\n\nlibrary(tidyverse)\n\n── Attaching packages ─────────────────────────────────────── tidyverse 1.3.2 ──\n✔ ggplot2 3.4.0     ✔ purrr   1.0.1\n✔ tibble  3.1.8     ✔ dplyr   1.1.0\n✔ tidyr   1.3.0     ✔ stringr 1.5.0\n✔ readr   2.1.3     ✔ forcats 1.0.0\n── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──\n✖ dplyr::filter() masks stats::filter()\n✖ dplyr::lag()    masks stats::lag()\n\nlibrary(stringr)\nvcf_header = scan('../data/EGAD00001002656.header', what='character')\nvcf_header[grepl('contig',vcf_header)]\n\n [1] \"##contig=&lt;ID=1,length=249250621,assembly=b37&gt;\"      \n [2] \"##contig=&lt;ID=2,length=243199373,assembly=b37&gt;\"      \n [3] \"##contig=&lt;ID=3,length=198022430,assembly=b37&gt;\"      \n [4] \"##contig=&lt;ID=4,length=191154276,assembly=b37&gt;\"      \n [5] \"##contig=&lt;ID=5,length=180915260,assembly=b37&gt;\"      \n [6] \"##contig=&lt;ID=6,length=171115067,assembly=b37&gt;\"      \n [7] \"##contig=&lt;ID=7,length=159138663,assembly=b37&gt;\"      \n [8] \"##contig=&lt;ID=8,length=146364022,assembly=b37&gt;\"      \n [9] \"##contig=&lt;ID=9,length=141213431,assembly=b37&gt;\"      \n[10] \"##contig=&lt;ID=10,length=135534747,assembly=b37&gt;\"     \n[11] \"##contig=&lt;ID=11,length=135006516,assembly=b37&gt;\"     \n[12] \"##contig=&lt;ID=12,length=133851895,assembly=b37&gt;\"     \n[13] \"##contig=&lt;ID=13,length=115169878,assembly=b37&gt;\"     \n[14] \"##contig=&lt;ID=14,length=107349540,assembly=b37&gt;\"     \n[15] \"##contig=&lt;ID=15,length=102531392,assembly=b37&gt;\"     \n[16] \"##contig=&lt;ID=16,length=90354753,assembly=b37&gt;\"      \n[17] \"##contig=&lt;ID=17,length=81195210,assembly=b37&gt;\"      \n[18] \"##contig=&lt;ID=18,length=78077248,assembly=b37&gt;\"      \n[19] \"##contig=&lt;ID=19,length=59128983,assembly=b37&gt;\"      \n[20] \"##contig=&lt;ID=20,length=63025520,assembly=b37&gt;\"      \n[21] \"##contig=&lt;ID=21,length=48129895,assembly=b37&gt;\"      \n[22] \"##contig=&lt;ID=22,length=51304566,assembly=b37&gt;\"      \n[23] \"##contig=&lt;ID=X,length=155270560,assembly=b37&gt;\"      \n[24] \"##contig=&lt;ID=Y,length=59373566,assembly=b37&gt;\"       \n[25] \"##contig=&lt;ID=MT,length=16569,assembly=b37&gt;\"         \n[26] \"##contig=&lt;ID=GL000207.1,length=4262,assembly=b37&gt;\"  \n[27] \"##contig=&lt;ID=GL000226.1,length=15008,assembly=b37&gt;\" \n[28] \"##contig=&lt;ID=GL000229.1,length=19913,assembly=b37&gt;\" \n[29] \"##contig=&lt;ID=GL000231.1,length=27386,assembly=b37&gt;\" \n[30] \"##contig=&lt;ID=GL000210.1,length=27682,assembly=b37&gt;\" \n[31] \"##contig=&lt;ID=GL000239.1,length=33824,assembly=b37&gt;\" \n[32] \"##contig=&lt;ID=GL000235.1,length=34474,assembly=b37&gt;\" \n[33] \"##contig=&lt;ID=GL000201.1,length=36148,assembly=b37&gt;\" \n[34] \"##contig=&lt;ID=GL000247.1,length=36422,assembly=b37&gt;\" \n[35] \"##contig=&lt;ID=GL000245.1,length=36651,assembly=b37&gt;\" \n[36] \"##contig=&lt;ID=GL000197.1,length=37175,assembly=b37&gt;\" \n[37] \"##contig=&lt;ID=GL000203.1,length=37498,assembly=b37&gt;\" \n[38] \"##contig=&lt;ID=GL000246.1,length=38154,assembly=b37&gt;\" \n[39] \"##contig=&lt;ID=GL000249.1,length=38502,assembly=b37&gt;\" \n[40] \"##contig=&lt;ID=GL000196.1,length=38914,assembly=b37&gt;\" \n[41] \"##contig=&lt;ID=GL000248.1,length=39786,assembly=b37&gt;\" \n[42] \"##contig=&lt;ID=GL000244.1,length=39929,assembly=b37&gt;\" \n[43] \"##contig=&lt;ID=GL000238.1,length=39939,assembly=b37&gt;\" \n[44] \"##contig=&lt;ID=GL000202.1,length=40103,assembly=b37&gt;\" \n[45] \"##contig=&lt;ID=GL000234.1,length=40531,assembly=b37&gt;\" \n[46] \"##contig=&lt;ID=GL000232.1,length=40652,assembly=b37&gt;\" \n[47] \"##contig=&lt;ID=GL000206.1,length=41001,assembly=b37&gt;\" \n[48] \"##contig=&lt;ID=GL000240.1,length=41933,assembly=b37&gt;\" \n[49] \"##contig=&lt;ID=GL000236.1,length=41934,assembly=b37&gt;\" \n[50] \"##contig=&lt;ID=GL000241.1,length=42152,assembly=b37&gt;\" \n[51] \"##contig=&lt;ID=GL000243.1,length=43341,assembly=b37&gt;\" \n[52] \"##contig=&lt;ID=GL000242.1,length=43523,assembly=b37&gt;\" \n[53] \"##contig=&lt;ID=GL000230.1,length=43691,assembly=b37&gt;\" \n[54] \"##contig=&lt;ID=GL000237.1,length=45867,assembly=b37&gt;\" \n[55] \"##contig=&lt;ID=GL000233.1,length=45941,assembly=b37&gt;\" \n[56] \"##contig=&lt;ID=GL000204.1,length=81310,assembly=b37&gt;\" \n[57] \"##contig=&lt;ID=GL000198.1,length=90085,assembly=b37&gt;\" \n[58] \"##contig=&lt;ID=GL000208.1,length=92689,assembly=b37&gt;\" \n[59] \"##contig=&lt;ID=GL000191.1,length=106433,assembly=b37&gt;\"\n[60] \"##contig=&lt;ID=GL000227.1,length=128374,assembly=b37&gt;\"\n[61] \"##contig=&lt;ID=GL000228.1,length=129120,assembly=b37&gt;\"\n[62] \"##contig=&lt;ID=GL000214.1,length=137718,assembly=b37&gt;\"\n[63] \"##contig=&lt;ID=GL000221.1,length=155397,assembly=b37&gt;\"\n[64] \"##contig=&lt;ID=GL000209.1,length=159169,assembly=b37&gt;\"\n[65] \"##contig=&lt;ID=GL000218.1,length=161147,assembly=b37&gt;\"\n[66] \"##contig=&lt;ID=GL000220.1,length=161802,assembly=b37&gt;\"\n[67] \"##contig=&lt;ID=GL000213.1,length=164239,assembly=b37&gt;\"\n[68] \"##contig=&lt;ID=GL000211.1,length=166566,assembly=b37&gt;\"\n[69] \"##contig=&lt;ID=GL000199.1,length=169874,assembly=b37&gt;\"\n[70] \"##contig=&lt;ID=GL000217.1,length=172149,assembly=b37&gt;\"\n[71] \"##contig=&lt;ID=GL000216.1,length=172294,assembly=b37&gt;\"\n[72] \"##contig=&lt;ID=GL000215.1,length=172545,assembly=b37&gt;\"\n[73] \"##contig=&lt;ID=GL000205.1,length=174588,assembly=b37&gt;\"\n[74] \"##contig=&lt;ID=GL000219.1,length=179198,assembly=b37&gt;\"\n[75] \"##contig=&lt;ID=GL000224.1,length=179693,assembly=b37&gt;\"\n[76] \"##contig=&lt;ID=GL000223.1,length=180455,assembly=b37&gt;\"\n[77] \"##contig=&lt;ID=GL000195.1,length=182896,assembly=b37&gt;\"\n[78] \"##contig=&lt;ID=GL000212.1,length=186858,assembly=b37&gt;\"\n[79] \"##contig=&lt;ID=GL000222.1,length=186861,assembly=b37&gt;\"\n[80] \"##contig=&lt;ID=GL000200.1,length=187035,assembly=b37&gt;\"\n[81] \"##contig=&lt;ID=GL000193.1,length=189789,assembly=b37&gt;\"\n[82] \"##contig=&lt;ID=GL000194.1,length=191469,assembly=b37&gt;\"\n[83] \"##contig=&lt;ID=GL000225.1,length=211173,assembly=b37&gt;\"\n[84] \"##contig=&lt;ID=GL000192.1,length=547496,assembly=b37&gt;\"\n[85] \"##contig=&lt;ID=NC_007605,length=171823,assembly=b37&gt;\" \n[86] \"##contig=&lt;ID=hs37d5,length=35477943,assembly=b37&gt;\""
+  },
+  {
+    "objectID": "posts/old/2018-02-07-split-vcf-into-n-pieces-by-coordinate.html#parse-out-chr-contig-sizes",
+    "href": "posts/old/2018-02-07-split-vcf-into-n-pieces-by-coordinate.html#parse-out-chr-contig-sizes",
+    "title": "Split VCF into n pieces by coordinate",
+    "section": "3 Parse out chr / contig sizes",
+    "text": "3 Parse out chr / contig sizes\n\n# turn into data frame (well, a tibble)\ncontig_size &lt;- vcf_header[grepl('contig', vcf_header)] %&gt;% \n  data.frame() %&gt;% \n  select(1, 'header' = 1) %&gt;% \n  # separate by ,\n  separate(header, c('contig','length','assembly'),',') %&gt;% \n  # extract values by splitting against = and taking the last element (first after reversing)\n  rowwise() %&gt;% \n  mutate(contig = str_split(contig,'=')[[1]] %&gt;% gsub('&gt;','',.) %&gt;% rev() %&gt;% .[[1]],\n         length = str_split(length,'=')[[1]] %&gt;% gsub('&gt;','',.) %&gt;% rev() %&gt;% .[[1]] %&gt;% as.numeric(),\n         assembly = str_split(assembly,'=')[[1]] %&gt;% gsub('&gt;','',.) %&gt;% rev() %&gt;% .[[1]])\ncontig_size\n\n# A tibble: 86 × 3\n# Rowwise: \n   contig    length assembly\n   &lt;chr&gt;      &lt;dbl&gt; &lt;chr&gt;   \n 1 1      249250621 b37     \n 2 2      243199373 b37     \n 3 3      198022430 b37     \n 4 4      191154276 b37     \n 5 5      180915260 b37     \n 6 6      171115067 b37     \n 7 7      159138663 b37     \n 8 8      146364022 b37     \n 9 9      141213431 b37     \n10 10     135534747 b37     \n# … with 76 more rows"
+  },
+  {
+    "objectID": "posts/old/2018-02-07-split-vcf-into-n-pieces-by-coordinate.html#split-chr-above-3e7-base-pairs-into-equalish-size-pieces",
+    "href": "posts/old/2018-02-07-split-vcf-into-n-pieces-by-coordinate.html#split-chr-above-3e7-base-pairs-into-equalish-size-pieces",
+    "title": "Split VCF into n pieces by coordinate",
+    "section": "4 Split chr above 3e7 base pairs into equal(ish) size pieces",
+    "text": "4 Split chr above 3e7 base pairs into equal(ish) size pieces\nceiling will allow intervals a bit less than 3e7 by rounding up the number of pieces per chromsome. Would rather have more splits with less than the target size.\n\nn_split &lt;- function(size){\n  pieces &lt;- ceiling(size / 3e7)\n  seq(1, size, size/pieces)\n}"
+  },
+  {
+    "objectID": "posts/old/2018-02-07-split-vcf-into-n-pieces-by-coordinate.html#print-coordinates-given-a-chromosome-contig",
+    "href": "posts/old/2018-02-07-split-vcf-into-n-pieces-by-coordinate.html#print-coordinates-given-a-chromosome-contig",
+    "title": "Split VCF into n pieces by coordinate",
+    "section": "5 print coordinates given a chromosome / contig",
+    "text": "5 print coordinates given a chromosome / contig\n\nn_printer &lt;- function(chr) {\n  # grab the legnth of chr or contig\n  size &lt;- contig_size %&gt;% filter(contig == chr) %&gt;% pull(length)\n  # split into ~30e7 sized pieces\n  sequence &lt;- n_split(size)\n  # add the max size to end (plus another base pair since the loop below reduces size by 1 to eliminate overlaps)\n  sequence &lt;- c(sequence, size+1)\n  df &lt;- data.frame()\n  for(i in 1:length(sequence)){\n    row &lt;- cbind(chr, as.integer(sequence[max(i-1,1)]), # for first row, makes sure you don't pick the 0 position, which doesn't exit\n                 as.integer(sequence[i]-1)) # decrements by one so you don't overlap\n    df &lt;- rbind(df, row)\n  }\n  colnames(df) &lt;- c('chr','start','end')\n  # skip first row which has dummy values\n  df[-1,]\n}"
+  },
+  {
+    "objectID": "posts/old/2018-02-07-split-vcf-into-n-pieces-by-coordinate.html#calculate-coordinates",
+    "href": "posts/old/2018-02-07-split-vcf-into-n-pieces-by-coordinate.html#calculate-coordinates",
+    "title": "Split VCF into n pieces by coordinate",
+    "section": "6 calculate coordinates",
+    "text": "6 calculate coordinates\nWill skip contig &lt; 3e7 (all but hs37d5, which I don’t process, so it will be eliminated). The contigs will be printed comma separated for bcftools view -r purposes.\nHow many regions do we have? Should have a bit more than 100.\n\nregions &lt;- data.frame()\nfor (i in contig_size %&gt;% filter(length &gt; 3e7, contig != 'hs37d5') %&gt;% pull(contig)){\n  regions &lt;- rbind(regions,(n_printer(i)))\n}\nregions %&gt;% nrow()\n\n[1] 115"
+  },
+  {
+    "objectID": "posts/old/2018-02-07-split-vcf-into-n-pieces-by-coordinate.html#print-em",
+    "href": "posts/old/2018-02-07-split-vcf-into-n-pieces-by-coordinate.html#print-em",
+    "title": "Split VCF into n pieces by coordinate",
+    "section": "7 print ’em",
+    "text": "7 print ’em\n\nregions %&gt;% mutate(f = paste(paste(chr, start, sep =':'), end, sep='-')) %&gt;% select(f)\n\n                         f\n2             1:1-27694513\n3      1:27694514-55389026\n4      1:55389027-83083540\n5     1:83083541-110778053\n6    1:110778054-138472567\n7    1:138472568-166167080\n8    1:166167081-193861594\n9    1:193861595-221556107\n10   1:221556108-249250621\n21            2:1-27022152\n31     2:27022153-54044305\n41     2:54044306-81066457\n51    2:81066458-108088610\n61   2:108088611-135110762\n71   2:135110763-162132915\n81   2:162132916-189155067\n91   2:189155068-216177220\n101  2:216177221-243199373\n22            3:1-28288918\n32     3:28288919-56577837\n42     3:56577838-84866755\n52    3:84866756-113155674\n62   3:113155675-141444592\n72   3:141444593-169733511\n82   3:169733512-198022430\n23            4:1-27307753\n33     4:27307754-54615507\n43     4:54615508-81923261\n53    4:81923262-109231014\n63   4:109231015-136538768\n73   4:136538769-163846522\n83   4:163846523-191154276\n24            5:1-25845037\n34     5:25845038-51690074\n44     5:51690075-77535111\n54    5:77535112-103380148\n64   5:103380149-129225185\n74   5:129225186-155070222\n84   5:155070223-180915260\n25            6:1-28519177\n35     6:28519178-57038355\n45     6:57038356-85557533\n55    6:85557534-114076711\n65   6:114076712-142595889\n75   6:142595890-171115067\n26            7:1-26523110\n36     7:26523111-53046221\n46     7:53046222-79569331\n56    7:79569332-106092442\n66   7:106092443-132615552\n76   7:132615553-159138663\n27            8:1-29272804\n37     8:29272805-58545608\n47     8:58545609-87818413\n57    8:87818414-117091217\n67   8:117091218-146364022\n28            9:1-28242686\n38     9:28242687-56485372\n48     9:56485373-84728058\n58    9:84728059-112970744\n68   9:112970745-141213431\n29           10:1-27106949\n39    10:27106950-54213898\n49    10:54213899-81320848\n59   10:81320849-108427797\n69  10:108427798-135534747\n210          11:1-27001303\n310   11:27001304-54002606\n410   11:54002607-81003909\n510  11:81003910-108005212\n610 11:108005213-135006516\n211          12:1-26770379\n311   12:26770380-53540758\n411   12:53540759-80311137\n511  12:80311138-107081516\n611 12:107081517-133851895\n212          13:1-28792469\n312   13:28792470-57584939\n412   13:57584940-86377408\n512  13:86377409-115169878\n213          14:1-26837385\n313   14:26837386-53674770\n413   14:53674771-80512155\n513  14:80512156-107349540\n214          15:1-25632848\n314   15:25632849-51265696\n414   15:51265697-76898544\n514  15:76898545-102531392\n215          16:1-22588688\n315   16:22588689-45177376\n415   16:45177377-67766064\n515   16:67766065-90354753\n216          17:1-27065070\n316   17:27065071-54130140\n416   17:54130141-81195210\n217          18:1-26025749\n317   18:26025750-52051498\n417   18:52051499-78077248\n218          19:1-29564491\n318   19:29564492-59128983\n219          20:1-21008506\n319   20:21008507-42017013\n418   20:42017014-63025520\n220          21:1-24064947\n320   21:24064948-48129895\n221          22:1-25652283\n321   22:25652284-51304566\n222           X:1-25878426\n322    X:25878427-51756853\n419    X:51756854-77635280\n516   X:77635281-103513706\n612  X:103513707-129392133\n77   X:129392134-155270560\n223           Y:1-29686783\n323    Y:29686784-59373566"
+  },
+  {
+    "objectID": "posts/old/2018-02-07-split-vcf-into-n-pieces-by-coordinate.html#output-em-for-python-input-snakemake",
+    "href": "posts/old/2018-02-07-split-vcf-into-n-pieces-by-coordinate.html#output-em-for-python-input-snakemake",
+    "title": "Split VCF into n pieces by coordinate",
+    "section": "8 output ’em for python input (Snakemake)",
+    "text": "8 output ’em for python input (Snakemake)\nThe second write command appends all of the chromosomes or contigs (in this case, just contigs) that are less than 3e7 in length to the output file. It comma separates them, which is how bcftools view -r takes in multiple chromosomes or contigs. The paste(., collapse=',') command at the end collapses the vector of contigs into a string with comma separation.\n\nwrite(regions %&gt;% mutate(f = paste(paste(chr, start, sep =':'), end, sep='-')) %&gt;% pull(f), file='vcf_region_split_coords.txt')\nwrite(contig_size %&gt;% filter(length &lt; 3e7, contig != 'hs37d5') %&gt;% pull(contig) %&gt;% paste(., collapse=','), file='vcf_region_split_coords.txt', append = T)"
+  },
+  {
+    "objectID": "posts/old/2018-02-07-split-vcf-into-n-pieces-by-coordinate.html#rscript",
+    "href": "posts/old/2018-02-07-split-vcf-into-n-pieces-by-coordinate.html#rscript",
+    "title": "Split VCF into n pieces by coordinate",
+    "section": "9 rscript",
+    "text": "9 rscript\nI’ve wrapped up the functions and handling as a Rscript that takes the header of a vcf as input and outputs and writes to a user-given file the regions. The script also allows you to select desired number of regions (you will almost always get a few more), the output file name, and the genome size (defaults to human genome). The script is here."
+  },
+  {
+    "objectID": "posts/old/2018-02-07-split-vcf-into-n-pieces-by-coordinate.html#using-the-script-output",
+    "href": "posts/old/2018-02-07-split-vcf-into-n-pieces-by-coordinate.html#using-the-script-output",
+    "title": "Split VCF into n pieces by coordinate",
+    "section": "10 Using the script output",
+    "text": "10 Using the script output\nI’m using it in a Snakemake pipeline. bcftools can use it with -R (region) if you run the script like this (see source for comments): Rscript split_vcf_into_n_pieces.R yourVCF.header 200 vcf_region_split_200_coords.txt 3e9 bed"
+  },
+  {
+    "objectID": "posts/old/2018-02-07-split-vcf-into-n-pieces-by-coordinate.html#sessioninfo",
+    "href": "posts/old/2018-02-07-split-vcf-into-n-pieces-by-coordinate.html#sessioninfo",
+    "title": "Split VCF into n pieces by coordinate",
+    "section": "11 sessionInfo()",
+    "text": "11 sessionInfo()\n\ndevtools::session_info()\n\n─ Session info ───────────────────────────────────────────────────────────────\n setting  value\n version  R version 4.2.2 (2022-10-31)\n os       macOS 14.7.4\n system   aarch64, darwin20\n ui       X11\n language (EN)\n collate  en_US.UTF-8\n ctype    en_US.UTF-8\n tz       America/New_York\n date     2025-10-24\n pandoc   3.6.3 @ /Applications/RStudio.app/Contents/Resources/app/quarto/bin/tools/aarch64/ (via rmarkdown)\n\n─ Packages ───────────────────────────────────────────────────────────────────\n package       * version date (UTC) lib source\n assertthat      0.2.1   2019-03-21 [1] CRAN (R 4.2.0)\n backports       1.4.1   2021-12-13 [1] CRAN (R 4.2.0)\n broom           1.0.3   2023-01-25 [1] CRAN (R 4.2.0)\n cachem          1.0.6   2021-08-19 [1] CRAN (R 4.2.0)\n callr           3.7.3   2022-11-02 [1] CRAN (R 4.2.0)\n cellranger      1.1.0   2016-07-27 [1] CRAN (R 4.2.0)\n cli             3.6.0   2023-01-09 [1] CRAN (R 4.2.0)\n colorspace      2.1-0   2023-01-23 [1] CRAN (R 4.2.0)\n crayon          1.5.2   2022-09-29 [1] CRAN (R 4.2.0)\n DBI             1.1.3   2022-06-18 [1] CRAN (R 4.2.0)\n dbplyr          2.3.0   2023-01-16 [1] CRAN (R 4.2.0)\n devtools        2.4.5   2022-10-11 [1] CRAN (R 4.2.0)\n digest          0.6.31  2022-12-11 [1] CRAN (R 4.2.0)\n dplyr         * 1.1.0   2023-01-29 [1] CRAN (R 4.2.0)\n ellipsis        0.3.2   2021-04-29 [1] CRAN (R 4.2.0)\n evaluate        0.20    2023-01-17 [1] CRAN (R 4.2.0)\n fansi           1.0.4   2023-01-22 [1] CRAN (R 4.2.0)\n fastmap         1.1.0   2021-01-25 [1] CRAN (R 4.2.0)\n forcats       * 1.0.0   2023-01-29 [1] CRAN (R 4.2.0)\n fs              1.6.1   2023-02-06 [1] CRAN (R 4.2.0)\n gargle          1.3.0   2023-01-30 [1] CRAN (R 4.2.0)\n generics        0.1.3   2022-07-05 [1] CRAN (R 4.2.0)\n ggplot2       * 3.4.0   2022-11-04 [1] CRAN (R 4.2.0)\n glue            1.6.2   2022-02-24 [1] CRAN (R 4.2.0)\n googledrive     2.0.0   2021-07-08 [1] CRAN (R 4.2.0)\n googlesheets4   1.0.1   2022-08-13 [1] CRAN (R 4.2.0)\n gtable          0.3.1   2022-09-01 [1] CRAN (R 4.2.0)\n haven           2.5.1   2022-08-22 [1] CRAN (R 4.2.0)\n hms             1.1.2   2022-08-19 [1] CRAN (R 4.2.0)\n htmltools       0.5.4   2022-12-07 [1] CRAN (R 4.2.0)\n htmlwidgets     1.6.1   2023-01-07 [1] CRAN (R 4.2.0)\n httpuv          1.6.9   2023-02-14 [1] CRAN (R 4.2.0)\n httr            1.4.4   2022-08-17 [1] CRAN (R 4.2.0)\n jsonlite        1.8.4   2022-12-06 [1] CRAN (R 4.2.0)\n knitr           1.42    2023-01-25 [1] CRAN (R 4.2.0)\n later           1.3.0   2021-08-18 [1] CRAN (R 4.2.0)\n lifecycle       1.0.3   2022-10-07 [1] CRAN (R 4.2.0)\n lubridate       1.9.1   2023-01-24 [1] CRAN (R 4.2.0)\n magrittr        2.0.3   2022-03-30 [1] CRAN (R 4.2.0)\n memoise         2.0.1   2021-11-26 [1] CRAN (R 4.2.0)\n mime            0.12    2021-09-28 [1] CRAN (R 4.2.0)\n miniUI          0.1.1.1 2018-05-18 [1] CRAN (R 4.2.0)\n modelr          0.1.10  2022-11-11 [1] CRAN (R 4.2.0)\n munsell         0.5.0   2018-06-12 [1] CRAN (R 4.2.0)\n pillar          1.8.1   2022-08-19 [1] CRAN (R 4.2.0)\n pkgbuild        1.4.0   2022-11-27 [1] CRAN (R 4.2.0)\n pkgconfig       2.0.3   2019-09-22 [1] CRAN (R 4.2.0)\n pkgload         1.3.2   2022-11-16 [1] CRAN (R 4.2.0)\n prettyunits     1.1.1   2020-01-24 [1] CRAN (R 4.2.0)\n processx        3.8.0   2022-10-26 [1] CRAN (R 4.2.0)\n profvis         0.3.7   2020-11-02 [1] CRAN (R 4.2.0)\n promises        1.2.0.1 2021-02-11 [1] CRAN (R 4.2.0)\n ps              1.7.2   2022-10-26 [1] CRAN (R 4.2.0)\n purrr         * 1.0.1   2023-01-10 [1] CRAN (R 4.2.0)\n R6              2.5.1   2021-08-19 [1] CRAN (R 4.2.0)\n Rcpp            1.0.10  2023-01-22 [1] CRAN (R 4.2.0)\n readr         * 2.1.3   2022-10-01 [1] CRAN (R 4.2.0)\n readxl          1.4.1   2022-08-17 [1] CRAN (R 4.2.0)\n remotes         2.4.2   2021-11-30 [1] CRAN (R 4.2.0)\n reprex          2.0.2   2022-08-17 [1] CRAN (R 4.2.0)\n rlang           1.0.6   2022-09-24 [1] CRAN (R 4.2.0)\n rmarkdown       2.20    2023-01-19 [1] CRAN (R 4.2.0)\n rstudioapi      0.14    2022-08-22 [1] CRAN (R 4.2.0)\n rvest           1.0.3   2022-08-19 [1] CRAN (R 4.2.0)\n scales          1.2.1   2022-08-20 [1] CRAN (R 4.2.0)\n sessioninfo     1.2.2   2021-12-06 [1] CRAN (R 4.2.0)\n shiny           1.7.4   2022-12-15 [1] CRAN (R 4.2.0)\n stringi         1.7.12  2023-01-11 [1] CRAN (R 4.2.0)\n stringr       * 1.5.0   2022-12-02 [1] CRAN (R 4.2.0)\n tibble        * 3.1.8   2022-07-22 [1] CRAN (R 4.2.0)\n tidyr         * 1.3.0   2023-01-24 [1] CRAN (R 4.2.0)\n tidyselect      1.2.0   2022-10-10 [1] CRAN (R 4.2.0)\n tidyverse     * 1.3.2   2022-07-18 [1] CRAN (R 4.2.0)\n timechange      0.2.0   2023-01-11 [1] CRAN (R 4.2.0)\n tzdb            0.3.0   2022-03-28 [1] CRAN (R 4.2.0)\n urlchecker      1.0.1   2021-11-30 [1] CRAN (R 4.2.0)\n usethis         2.1.6   2022-05-25 [1] CRAN (R 4.2.0)\n utf8            1.2.3   2023-01-31 [1] CRAN (R 4.2.0)\n vctrs           0.5.2   2023-01-23 [1] CRAN (R 4.2.0)\n withr           2.5.0   2022-03-03 [1] CRAN (R 4.2.0)\n xfun            0.37    2023-01-31 [1] CRAN (R 4.2.0)\n xml2            1.3.3   2021-11-30 [1] CRAN (R 4.2.0)\n xtable          1.8-4   2019-04-21 [1] CRAN (R 4.2.0)\n yaml            2.3.7   2023-01-23 [1] CRAN (R 4.2.0)\n\n [1] /Library/Frameworks/R.framework/Versions/4.2-arm64/Resources/library\n\n──────────────────────────────────────────────────────────────────────────────"
+  },
+  {
+    "objectID": "posts/2025-10-27_image_segmentation/post.html",
+    "href": "posts/2025-10-27_image_segmentation/post.html",
+    "title": "Image Segmentation - SAM",
+    "section": "",
+    "text": "I am a scientist with the government. The work we do involves a lot imaging and much of the quantitative aspects involve hand measurements. I am currently in unpaid surprise sabbatical and I’ve always wanted to learn how to use machine learning approaches to segment / cluster / specify image features - so here we go."
+  },
+  {
+    "objectID": "posts/2025-10-27_image_segmentation/post.html#trying-to-up-the-contrast-a-bit",
+    "href": "posts/2025-10-27_image_segmentation/post.html#trying-to-up-the-contrast-a-bit",
+    "title": "Image Segmentation - SAM",
+    "section": "18.1 Trying to up the contrast a bit",
+    "text": "18.1 Trying to up the contrast a bit\nNope, doesn’t help\n\nclick_data_df &lt;- readRDS(\"../data/sam_segmentation_vessel.rds\")\n\n\nsegmented_plt = segmenter(r.click_data_df, raw_image_hic)\n\nGenerated 3 masks with shape torch.Size([1, 3, 1411, 1411])\n\nplt.show()"
+  },
+  {
+    "objectID": "posts/image_segmentation/2025_10_30.sam2_first_try.html",
+    "href": "posts/image_segmentation/2025_10_30.sam2_first_try.html",
+    "title": "Image Segmentation - SAM",
+    "section": "",
+    "text": "The work we do involves a lot imaging and much of the quantitative aspects involve hand measurements. I am currently in unpaid surprise sabbatical and I have always wanted to learn how to use machine learning approaches to segment / cluster / specify image features but haven’t managed to scrounge up the spare time - so here we go!"
+  },
+  {
+    "objectID": "posts/image_segmentation/2025_10_30.sam2_first_try.html#trying-to-up-the-contrast-a-bit",
+    "href": "posts/image_segmentation/2025_10_30.sam2_first_try.html#trying-to-up-the-contrast-a-bit",
+    "title": "Image Segmentation - SAM",
+    "section": "18.1 Trying to up the contrast a bit",
+    "text": "18.1 Trying to up the contrast a bit\nNope, doesn’t help. A bit disappointing though not surprising as I doubt there is much vessel segmentation on fundus imaging in the training data for this model. Perhaps next I will see if I can use a LoRA approach to tune the SAM2 model….after doing a little bit of Googling with “SAM2 LoRA” I know see this paper.\n\nclick_data_df &lt;- readRDS(\"../data/sam_segmentation_vessel.rds\")\n\n\ndef change_contrast(img, level):\n    factor = (259 * (level + 255)) / (255 * (259 - level))\n    def contrast(c):\n        return 128 + factor * (c - 128)\n    return img.point(contrast)\n\nraw_image_hic = change_contrast(Image.open(r.img_path), 50)\n\nsegmented_plt = segmenter(r.click_data_df, raw_image_hic)\n\nGenerated 3 masks with shape torch.Size([1, 3, 1411, 1411])\n\nplt.show()"
+  }
+]

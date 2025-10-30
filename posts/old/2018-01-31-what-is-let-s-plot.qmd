@@ -2,7 +2,6 @@
 title: What is Let’s Plot?
 author: David McGaughey
 date: '2018-01-31'
-slug: what-is-let-s-plot
 categories:
   - Let’s Plot
   - R

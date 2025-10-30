@@ -13,4 +13,6 @@ My research interests include (re)analysis of public genomics data sets, informa
 
 I use bash, python (when necessary), and R (when possible) to get work done.
 
+This is a *new* site to eventually fully replace [davemcg.github.io](davemcg.github.io). I'm going to do an awkward set of new posts and slowly porting over old posts before I put the old site down. I cannot really update the old site anymore due to very stupid reasons that involve ARM64 / academic-theme / hugo / blogdown / version-mismatches.
+
 *This is a personal page*. Nothing I post or write here is endorsed or approved by NEI or NIH.

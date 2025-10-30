@@ -2,7 +2,6 @@
 title: 'Let’s Plot 1: Going in circles '
 author: David McGaughey
 date: '2018-02-01'
-slug: let-s-plot-1
 categories:
   - Let’s Plot
   - R
@@ -12,6 +11,8 @@ output:
   html:
     toc: true
 ---
+
+(Re)edited: 2025-10-23
 
 ## What is going on?
 
