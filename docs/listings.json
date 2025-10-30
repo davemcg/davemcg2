@@ -12,7 +12,11 @@
   },
   {
     "listing": "/projects.html",
-    "items": []
+    "items": [
+      "/projects/eyeIntegration.html",
+      "/projects/geyser.html",
+      "/projects/plae.html"
+    ]
   },
   {
     "listing": "/index.html",

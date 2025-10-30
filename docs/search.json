@@ -39,7 +39,7 @@
     "href": "projects.html",
     "title": "Projects",
     "section": "",
-    "text": "No matching items"
+    "text": "eyeIntegration\n\n\n\nwebsite\n\ndata resource\n\n\n\n\n\n\n\nDavid McGaughey\n\n\n\n\n\n\n\n\n\n\n\ngeyserR\n\n\n\nR\n\nlibrary\n\nvisualization\n\nshiny\n\n\n\n\n\n\n\nDavid McGaughey\n\n\n\n\n\n\n\n\n\n\n\nplae\n\n\n\nwebsite\n\ndata resource\n\n\n\n\n\n\n\nDavid McGaughey\n\n\n\n\n\n\nNo matching items"
   },
   {
     "objectID": "about.html",
@@ -488,5 +488,33 @@
     "title": "Image Segmentation - SAM",
     "section": "18.1 Trying to up the contrast a bit",
     "text": "18.1 Trying to up the contrast a bit\nNope, doesn’t help. A bit disappointing though not surprising as I doubt there is much vessel segmentation on fundus imaging in the training data for this model. Perhaps next I will see if I can use a LoRA approach to tune the SAM2 model….after doing a little bit of Googling with “SAM2 LoRA” I know see this paper.\n\nclick_data_df &lt;- readRDS(\"../data/sam_segmentation_vessel.rds\")\n\n\ndef change_contrast(img, level):\n    factor = (259 * (level + 255)) / (255 * (259 - level))\n    def contrast(c):\n        return 128 + factor * (c - 128)\n    return img.point(contrast)\n\nraw_image_hic = change_contrast(Image.open(r.img_path), 50)\n\nsegmented_plt = segmenter(r.click_data_df, raw_image_hic)\n\nGenerated 3 masks with shape torch.Size([1, 3, 1411, 1411])\n\nplt.show()"
+  },
+  {
+    "objectID": "projects/eyeIntegration.html",
+    "href": "projects/eyeIntegration.html",
+    "title": "eyeIntegration",
+    "section": "",
+    "text": "eyeIntegration.nei.nih.gov\n\nWe have collated publicly available (deposited between January 1st, 2019 and November 1st, 2023) healthy human RNA-seq datasets and a substantial subset of the GTEx project RNA-seq datasets and processed all of these samples in a consistent bioinformatic workflow. We use this fully integrated dataset to build informative visualizations, a novel PCA tool, and UCSC genome browser to provide the ophthalmic community with a powerful and quick means to formulate and test hypotheses on human gene and transcript expression."
+  },
+  {
+    "objectID": "projects/plae.html",
+    "href": "projects/plae.html",
+    "title": "plae",
+    "section": "",
+    "text": "plae.nei.nih.gov\n\nThe light-sensitive portion of the eye is the retina. The retina itself is not a monolithic tissue - there are over 10 major cell types. The cones and rods which convert light into signal are supported by a wide variety of neural cell types with distinct roles in interpretting and transmitting the visual signal to the brain. Behind the retina is the RPE and vasculature, which supports the high energetic needs of the rods and cones. In front of the retina is the clear lens and cornea, which shape the light onto the retina. scEiaD is a meta-atlas that compiles 1.1 million single-cell eye and body tissue transcriptomes across 44 datasets, 35 publications, and 4 species. Deep metadata mining, rigorous quality control analysis, differential gene expression testing, and deep learning based batch effect correction in a unified bioinformatic framework allow the universe of ocular single cell expression information to be analyzed in one location."
+  },
+  {
+    "objectID": "projects/geyser.html",
+    "href": "projects/geyser.html",
+    "title": "geyserR",
+    "section": "",
+    "text": "geyseR\ngithub repo for geyser\n\nLightweight Expression displaYer (plotter / viewer) of SummarizedExperiment object in R. This package provides a quick and easy Shiny-based GUI to empower a user to use a SummarizedExperiment object to view (gene) expression grouped from the sample metadata columns (in the colData slot). Feature expression can either be viewed with a box plot or a heatmap."
+  },
+  {
+    "objectID": "publications.html",
+    "href": "publications.html",
+    "title": "Publications",
+    "section": "",
+    "text": "{#refs}"
   }
 ]

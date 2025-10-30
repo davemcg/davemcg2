@@ -79,9 +79,9 @@ ul.task-list li input[type="checkbox"] {
     }
 
     const options = {
-      valueNames: ['listing-categories',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-file-modified-sort'] }],
+      valueNames: ['listing-title','listing-author','listing-image','listing-description','listing-categories',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-file-modified-sort'] }],
       
-      searchColumns: ["listing-categories"],
+      searchColumns: ["listing-title","listing-author","listing-image","listing-description","listing-categories"],
     };
 
     window['quarto-listings'] = window['quarto-listings'] || {};
@@ -162,7 +162,7 @@ window.Quarto = {
 <span class="menu-text">Projects</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./publications.qmd"> 
+    <a class="nav-link" href="https://scholar.google.com/citations?user=eRSY3HYAAAAJ&amp;hl=en"> 
 <span class="menu-text">Publications</span></a>
   </li>  
 </ul>
@@ -190,7 +190,7 @@ window.Quarto = {
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
         
-    <h5 class="quarto-listing-category-title">Categories</h5><div class="quarto-listing-category category-default"><div class="category" data-category="">All <span class="quarto-category-count">(0)</span></div></div></div>
+    <h5 class="quarto-listing-category-title">Categories</h5><div class="quarto-listing-category category-default"><div class="category" data-category="">All <span class="quarto-category-count">(3)</span></div><div class="category" data-category="ZGF0YSUyMHJlc291cmNl">data resource <span class="quarto-category-count">(2)</span></div><div class="category" data-category="bGlicmFyeQ==">library <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Ug==">R <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2hpbnk=">shiny <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dmlzdWFsaXphdGlvbg==">visualization <span class="quarto-category-count">(1)</span></div><div class="category" data-category="d2Vic2l0ZQ==">website <span class="quarto-category-count">(2)</span></div></div></div>
 <!-- main -->
 <main class="content column-page-left" id="quarto-document-content">
 
@@ -225,7 +225,88 @@ window.Quarto = {
     </div>
 </div>
 <div class="list grid quarto-listing-cols-3">
+<div class="g-col-1" data-index="0" data-categories="d2Vic2l0ZSUyQ2RhdGElMjByZXNvdXJjZQ==" data-listing-file-modified-sort="1761858732616" data-listing-reading-time-sort="1" data-listing-word-count-sort="79">
+<a href="./projects/eyeIntegration.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img src="projects/resources/2023_eyeIntegration_Overview_drawIO.drawio.02.svg" style="height: 150px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+eyeIntegration
+</h5>
+<div class="listing-categories">
 
+<div class="listing-category" onclick="window.quartoListingCategory('d2Vic2l0ZQ=='); return false;">website</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('ZGF0YSUyMHJlc291cmNl'); return false;">data resource</div>
+
+</div>
+<div class="card-text listing-description delink">
+eyeIntegration.nei.nih.gov
+</div>
+<div class="card-attribution card-text-small start">
+<div class="listing-author">
+David McGaughey
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="1" data-categories="UiUyQ2xpYnJhcnklMkN2aXN1YWxpemF0aW9uJTJDc2hpbnk=" data-listing-file-modified-sort="1761858950169" data-listing-reading-time-sort="1" data-listing-word-count-sort="59">
+<a href="./projects/geyser.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img src="projects/resources/geyser_bioc.png" style="height: 150px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+geyserR
+</h5>
+<div class="listing-categories">
+
+<div class="listing-category" onclick="window.quartoListingCategory('Ug=='); return false;">R</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('bGlicmFyeQ=='); return false;">library</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('dmlzdWFsaXphdGlvbg=='); return false;">visualization</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('c2hpbnk='); return false;">shiny</div>
+
+</div>
+<div class="card-text listing-description delink">
+geyseR
+</div>
+<div class="card-attribution card-text-small start">
+<div class="listing-author">
+David McGaughey
+</div>
+</div>
+</div>
+</div></a>
+</div>
+<div class="g-col-1" data-index="2" data-categories="d2Vic2l0ZSUyQ2RhdGElMjByZXNvdXJjZQ==" data-listing-file-modified-sort="1761858740348" data-listing-reading-time-sort="1" data-listing-word-count-sort="154">
+<a href="./projects/plae.html" class="quarto-grid-link">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img src="projects/resources/plae_slide.png" style="height: 150px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+plae
+</h5>
+<div class="listing-categories">
+
+<div class="listing-category" onclick="window.quartoListingCategory('d2Vic2l0ZQ=='); return false;">website</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('ZGF0YSUyMHJlc291cmNl'); return false;">data resource</div>
+
+</div>
+<div class="card-text listing-description delink">
+plae.nei.nih.gov
+</div>
+<div class="card-attribution card-text-small start">
+<div class="listing-author">
+David McGaughey
+</div>
+</div>
+</div>
+</div></a>
+</div>
 </div>
 <div class="listing-no-matching d-none">No matching items</div>
 </div></main> <!-- /main -->

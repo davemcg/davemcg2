@@ -1,0 +1,14 @@
+---
+title: "eyeIntegration"
+author: "David McGaughey"
+categories:
+  - website
+  - data resource
+
+---
+
+[eyeIntegration.nei.nih.gov](eyeIntegration.nei.nih.gov)
+
+![](resources/2023_eyeIntegration_Overview_drawIO.drawio.02.svg)
+
+We have collated publicly available (deposited between January 1st, 2019 and November 1st, 2023) healthy human RNA-seq datasets and a substantial subset of the GTEx project RNA-seq datasets and processed all of these samples in a consistent bioinformatic workflow. We use this fully integrated dataset to build informative visualizations, a novel PCA tool, and UCSC genome browser to provide the ophthalmic community with a powerful and quick means to formulate and test hypotheses on human gene and transcript expression.
