@@ -1,0 +1,32 @@
+project:
+  type: website
+  output-dir: docs  # Good practice for publishing with GitHub Pages
+  render: 
+    - "*qmd"
+
+website:
+  title: "David McGaughey"  # Replace with your name or website title
+  navbar:
+    left:
+      - href: index.qmd
+        text: About
+      - href: posts.qmd
+        text: Posts
+      - href: projects.qmd
+        text: Projects
+      - href: publications.qmd
+        text: Publications
+    right:
+      - icon: github
+        href: https://github.com/davemcg 
+      - icon: linkedin
+        href: https://www.linkedin.com/in/david-mcgaughey-772b8013/ 
+
+format:
+  html:
+    theme: litera  
+    css: styles.css
+    mainfont: "Arial"
+    
+resources:
+ - /assets
